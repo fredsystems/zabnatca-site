@@ -1,0 +1,93 @@
+---
+import Icon from "./Icon.astro";
+import { accessibleSuffix, linkRel, linkTarget } from "../utils/links";
+
+interface Props {
+  label: string;
+  href: string;
+  note?: string | undefined;
+}
+
+const { label, href, note } = Astro.props;
+
+const rel = linkRel(href);
+const target = linkTarget(href);
+const suffix = accessibleSuffix(href);
+---
+
+<div class="cta">
+  <a class="cta__button" href={href} rel={rel} target={target}>
+    <span>{label}</span>
+    {suffix && <span class="visually-hidden">({suffix})</span>}
+    <Icon name="chevron" size={18} />
+  </a>
+  {note && <p class="cta__note">{note}</p>}
+</div>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .cta {
+    margin-block: $space-lg;
+  }
+
+  .cta__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: $space-sm;
+
+    min-height: 52px;
+    padding: $space-sm $space-lg;
+
+    // Full width on phones so it is unmissable and easy to hit; shrink to
+    // content once there is room.
+    width: 100%;
+
+    @media (min-width: $bp-tablet) {
+      width: auto;
+    }
+
+    font-size: 1.0625rem;
+    font-weight: 650;
+    text-decoration: none;
+    border-radius: $radius-md;
+
+    // The one place the site uses a filled accent button. `base` on a
+    // `primary` fill holds AA contrast in all four flavours, whereas the
+    // brand gold does not — see the warning in _theme.scss.
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    border: 1px solid transparent;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        background-color $transition-fast,
+        transform $transition-fast;
+    }
+
+    &:hover {
+      background-color: var(--color-primary-alt);
+      text-decoration: none;
+      color: var(--color-on-primary);
+    }
+
+    // A filled button must not restyle itself once visited — it would read as
+    // a different control.
+    &:visited {
+      color: var(--color-on-primary);
+    }
+
+    &:active {
+      @media (prefers-reduced-motion: no-preference) {
+        transform: translateY(1px);
+      }
+    }
+  }
+
+  .cta__note {
+    margin-block-start: $space-xs;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+</style>

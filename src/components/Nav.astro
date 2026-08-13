@@ -1,0 +1,183 @@
+---
+import { getCollection } from "astro:content";
+import SiteLogo from "./SiteLogo.astro";
+import { pagePath } from "../utils/routes";
+
+// The navigation is generated from the content collection, not hand-written.
+// Adding `navLabel:` to a page's frontmatter is all it takes to appear here,
+// which keeps the "add a page" workflow to a single file.
+const pages = await getCollection("pages", ({ data }) => import.meta.env.DEV || !data.draft);
+
+// `flatMap` rather than `filter` + `map` so TypeScript narrows `navLabel` from
+// `string | undefined` to `string` without a non-null assertion.
+const navItems = pages
+  .flatMap((page) =>
+    page.data.navLabel === undefined
+      ? []
+      : [{ label: page.data.navLabel, href: pagePath(page.id), order: page.data.order }],
+  )
+  .sort((a, b) => a.order - b.order);
+
+// Trailing slashes are stripped so `/bidding` and `/bidding/` both mark the
+// same nav item as current.
+const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
+---
+
+<header class="nav">
+  <nav class="nav__inner" aria-label="Main">
+    <a href="/" class="nav__brand">
+      <SiteLogo size={40} eager />
+      <span class="nav__wordmark">
+        <span class="nav__wordmark-primary">ZAB NATCA</span>
+        <span class="nav__wordmark-secondary">Albuquerque Center</span>
+      </span>
+    </a>
+
+    <ul class="nav__links">
+      {
+        navItems.map((item) => {
+          const isCurrent = currentPath === item.href;
+          return (
+            <li>
+              <a
+                href={item.href}
+                class:list={["nav__link", { "nav__link--current": isCurrent }]}
+                aria-current={isCurrent ? "page" : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </nav>
+</header>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .nav {
+    background-color: var(--color-band);
+    border-bottom: 1px solid var(--color-overlay0);
+  }
+
+  .nav__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: $space-sm $space-md;
+
+    max-width: $content-max-width;
+    margin-inline: auto;
+    padding: $space-sm $space-md;
+
+    @media (min-width: $bp-tablet) {
+      padding: $space-sm $space-lg;
+    }
+  }
+
+  .nav__brand {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    min-height: $touch-target;
+    text-decoration: none;
+    color: var(--color-text);
+    border-radius: $radius-md;
+
+    &:hover {
+      text-decoration: none;
+
+      .nav__wordmark-primary {
+        color: var(--color-primary);
+      }
+    }
+
+    // The brand is a link, so it must never inherit the global :visited
+    // colour — a permanently purple logo would look broken.
+    &:visited {
+      color: var(--color-text);
+    }
+  }
+
+  .nav__wordmark {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .nav__wordmark-primary {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: color $transition-fast;
+    }
+  }
+
+  .nav__wordmark-secondary {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+
+    // Redundant with the logo on the narrowest phones, where horizontal space
+    // is better spent on the nav links themselves.
+    @media (max-width: 359px) {
+      display: none;
+    }
+  }
+
+  .nav__links {
+    display: flex;
+    align-items: center;
+    gap: $space-2xs;
+    margin: 0;
+    padding: 0;
+  }
+
+  // No hamburger menu. There are only a handful of pages, and a disclosure
+  // menu would mean shipping JavaScript to a site that otherwise ships none.
+  // The links simply wrap onto their own row on narrow screens.
+  .nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: $touch-target;
+    padding-inline: $space-sm;
+
+    font-size: 0.9375rem;
+    font-weight: 550;
+    color: var(--color-subtext1);
+    text-decoration: none;
+    border-radius: $radius-sm;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        color $transition-fast,
+        background-color $transition-fast;
+    }
+
+    &:hover {
+      color: var(--color-text);
+      background-color: var(--color-surface-hover);
+      text-decoration: none;
+    }
+
+    &:visited {
+      color: var(--color-subtext1);
+    }
+  }
+
+  .nav__link--current {
+    color: var(--color-text);
+    background-color: var(--color-surface-hover);
+    // A solid marker rather than colour alone, so the current page is
+    // identifiable without relying on colour perception.
+    box-shadow: inset 0 -2px 0 0 var(--color-accent-warm);
+
+    &:visited {
+      color: var(--color-text);
+    }
+  }
+</style>

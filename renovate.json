@@ -43,9 +43,9 @@
       "matchPackageNames": ["vitest", "@vitest/coverage-v8"]
     },
     {
-      "description": "@playwright/test must stay in lockstep with nixpkgs' playwright-driver, which supplies the browser binaries via PLAYWRIGHT_BROWSERS_PATH in flake.nix. A version skew produces 'Executable doesn't exist' at test time, so these bumps are reviewed by hand.",
+      "description": "@playwright/test must stay in lockstep with nixpkgs' playwright-driver, which supplies the browser binaries via PLAYWRIGHT_BROWSERS_PATH in flake.nix. A version skew produces 'Executable doesn't exist' at test time. The playwright-core override in package.json must be bumped to the same version at the same time: @axe-core/playwright pulls a newer playwright-core, and two copies make their Page types structurally incompatible, which fails astro check. Both are reviewed by hand.",
       "matchManagers": ["npm"],
-      "matchPackageNames": ["@playwright/test"],
+      "matchPackageNames": ["@playwright/test", "playwright-core"],
       "automerge": false
     }
   ]

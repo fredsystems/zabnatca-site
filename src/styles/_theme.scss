@@ -1,0 +1,224 @@
+@use "sass:color";
+@use "sass:map";
+@use "flavors";
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  THEME SWAP — CHANGE THIS ONE LINE
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// Valid values: "mocha", "macchiato", "frappe", "latte".
+//
+//   mocha      darkest  (current default)
+//   macchiato  dark, warmer and softer than mocha
+//   frappe     dark, lowest contrast
+//   latte      light  — use this if the dark scheme is rejected
+//
+// Change it, rebuild the container, done. Nothing else in the codebase
+// references a flavour by name, because every component styles itself with
+// the semantic `var(--color-*)` tokens emitted below rather than with raw
+// palette colours.
+//
+// For showing alternatives to someone without a rebuild: every flavour is
+// also emitted as a `[data-flavor="<name>"]` block, so setting that
+// attribute on <html> in devtools re-themes the whole page live. See
+// `main.scss`.
+
+$active-flavor: "mocha" !default;
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  BRAND COLOURS — deliberately NOT part of the flavour system
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// Sampled directly from the ZAB NATCA Zia mark
+// (src/assets/zabnatca-logo.png). These are the union's identity, so they
+// must not shift when the Catppuccin flavour changes — otherwise the palette
+// drifts away from the logo sitting in the header and the header stops
+// looking deliberate.
+//
+// Both are far more saturated than any Catppuccin ramp, which is exactly why
+// they are held apart rather than approximated with `yellow`/`red`.
+//
+// ⚠ DECORATIVE USE ONLY — never as a text colour, and never as a background
+// behind text. `--brand-gold` on the Latte `base` is roughly 1.6:1, which
+// fails WCAG AA badly. For text that should *read* as on-brand, use
+// `--color-accent-warm`, which tracks the active flavour and stays legible.
+
+$brand-gold: #fec924;
+$brand-red: #e4231a;
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  Semantic token emission
+// ═══════════════════════════════════════════════════════════════════════════
+
+// Emits the full semantic token set for one flavour. Called once bare for the
+// active flavour and once per flavour inside a `[data-flavor]` selector.
+@mixin emit-flavor($name) {
+  $f: map.get(flavors.$flavors, $name);
+
+  @if $f == null {
+    @error "Unknown Catppuccin flavour #{$name}. Valid: #{flavors.$flavor-names}.";
+  }
+
+  $base: map.get($f, "base");
+  $crust: map.get($f, "crust");
+  $is-light: color.channel($base, "lightness", $space: hsl) > 50%;
+
+  // See the note on --color-primary below for why these are darkened on light
+  // flavours only.
+  $primary: map.get($f, "blue");
+  $primary-alt: map.get($f, "sapphire");
+
+  @if $is-light {
+    $primary: color.scale($primary, $lightness: -18%);
+    $primary-alt: color.scale($primary-alt, $lightness: -25%);
+  }
+
+  // Tells the browser to render its own chrome — scrollbars, form controls,
+  // spellcheck underlines — to match. Derived from the actual lightness of
+  // `base` rather than a hardcoded list, so a future flavour needs no edit
+  // here.
+  @if $is-light {
+    color-scheme: light;
+  } @else {
+    color-scheme: dark;
+  }
+
+  // Useful when inspecting a deployed container to confirm which flavour it
+  // was built with.
+  --flavor-name: "#{$name}";
+
+  // ── Raw palette surfaces ─────────────────────────────────────────────────
+  // Emitted for completeness. Components should use the elevation tokens
+  // below instead, which carry the accessibility guarantee.
+  --color-crust: #{$crust};
+  --color-mantle: #{map.get($f, "mantle")};
+  --color-base: #{$base};
+  --color-surface0: #{map.get($f, "surface0")};
+  --color-surface1: #{map.get($f, "surface1")};
+  --color-surface2: #{map.get($f, "surface2")};
+
+  // ── Elevation ────────────────────────────────────────────────────────────
+  // One ordering that holds for light and dark flavours alike:
+  //
+  //   band (crust)  <  page (mantle)  <  surface (base)
+  //
+  // Nav and footer are the darkest bands, the page sits above them, and cards
+  // sit above the page. In Latte that still reads correctly, because Latte's
+  // crust/mantle/base run dark to light exactly as the dark flavours do.
+  //
+  // Card content deliberately lands on `base`. Catppuccin tunes every accent
+  // ramp to clear 4.5:1 against `base` specifically, so anything placed
+  // inside a card inherits that guarantee for free.
+  //
+  // The original design put cards on `surface0`, which is the intuitive
+  // choice and is wrong: `surface0` is lighter than `base` in the dark
+  // flavours and darker than it in Latte, so accent text misses AA in both
+  // directions. Measured, before this change:
+  //
+  //   Frappé  peach #ef9f76 on surface0  = 4.45:1   (code spans)
+  //   Frappé  blue  #8caaee on surface0  = 4.09:1   (links in callouts)
+  //   Latte   blue  #256bf5 on surface0  = 3.02:1   (links in callouts)
+  //   Latte   subtext1      on surface0  = 3.93:1   (card notes)
+  --color-band: #{$crust};
+  --color-page: #{map.get($f, "mantle")};
+  --color-surface: #{$base};
+
+  // Hover fill for controls whose text is `--color-text`, which stays legible
+  // against it in every flavour. Not for anything using an accent or muted
+  // colour — see the measurements above.
+  --color-surface-hover: #{map.get($f, "surface0")};
+
+  // Foreground for filled `--color-primary` controls.
+  //
+  // The dark flavours pair the dark `base` against their light blue. Latte's
+  // blue is dark, and its near-white `base` only reaches 4.12:1 against it,
+  // so it uses pure white (5.12:1). White is outside the Catppuccin palette,
+  // and this is the one place that is justified: a filled button has no other
+  // legible pairing in a light flavour.
+  @if $is-light {
+    --color-on-primary: #ffffff;
+  } @else {
+    --color-on-primary: #{$base};
+  }
+
+  // ── Text ─────────────────────────────────────────────────────────────────
+  --color-text: #{map.get($f, "text")};
+  --color-subtext1: #{map.get($f, "subtext1")};
+  --color-subtext0: #{map.get($f, "subtext0")};
+
+  // The semantic token for secondary text — notes, captions, "last updated",
+  // destination hints. Components use THIS, never `--color-subtext0`.
+  //
+  // It maps to `subtext1`, not `subtext0`, for a measured accessibility
+  // reason. `subtext0` fails WCAG AA (4.5:1 for text under 18.66px) in two of
+  // the four flavours:
+  //
+  //   Frappé  #a5adce on surface0 #414559  = 4.26:1
+  //   Latte   #6c6f85 on mantle   #e6e9ef  = 4.06:1
+  //   Latte   #6c6f85 on base     #eff1f5  = 4.36:1
+  //
+  // Those numbers come from the per-flavour axe audit in
+  // e2e/accessibility.spec.ts, which is what caught this. `subtext0` is still
+  // emitted above for large or decorative text, but it must not be used for
+  // body-sized copy.
+  --color-text-muted: #{map.get($f, "subtext1")};
+
+  // ── Borders and dividers ─────────────────────────────────────────────────
+  --color-overlay0: #{map.get($f, "overlay0")};
+  --color-overlay1: #{map.get($f, "overlay1")};
+  --color-overlay2: #{map.get($f, "overlay2")};
+
+  // ── Semantic roles ───────────────────────────────────────────────────────
+  // Components reference these, never `--color-blue`. Swapping the accent
+  // hue for the whole site is then a one-line change here.
+  //
+  // The link colours are darkened in light flavours. Catppuccin Latte's blue
+  // reaches only 4.29:1 against `base` and less against `mantle`, so unmodified
+  // it fails WCAG AA for body text — and this site is, structurally, a page
+  // full of links. Deviating from the published hex by a measured amount is
+  // the lesser evil against shipping links that some readers cannot resolve.
+  // The dark flavours clear AA unmodified and are left exactly as published.
+  --color-primary: #{$primary};
+  --color-primary-alt: #{$primary-alt};
+  --color-success: #{map.get($f, "green")};
+  --color-warning: #{map.get($f, "yellow")};
+  --color-danger: #{map.get($f, "red")};
+  --color-info: #{map.get($f, "sky")};
+
+  // Visited links. Distinguishable from `--color-primary` without leaving
+  // the palette — this page is mostly a wall of links, so "have I already
+  // opened that spreadsheet?" is real, load-bearing information.
+  --color-visited: #{map.get($f, "mauve")};
+
+  // ── Accents ──────────────────────────────────────────────────────────────
+  // `accent-warm` echoes the gold of the Zia mark and tracks the flavour.
+  //
+  // ⚠ DECORATIVE ONLY — rules, borders, underlines, icons. NOT for text.
+  // An earlier revision of this file claimed it was the "WCAG-safe" warm
+  // option for text. That was wrong, and the audit proved it: Latte's peach
+  // is #fe640b, which reaches 2.63:1 against `base`. Latte has no warm ramp
+  // that clears 4.5:1 except `red`, which is already spoken for as the danger
+  // colour. Warm text is therefore not available in every flavour, and
+  // anything that must read as text uses `--color-text`.
+  --color-accent-warm: #{map.get($f, "peach")};
+  --color-accent-mauve: #{map.get($f, "mauve")};
+  --color-accent-lavender: #{map.get($f, "lavender")};
+  --color-accent-teal: #{map.get($f, "teal")};
+
+  // ── Derived ──────────────────────────────────────────────────────────────
+  // Shadows tinted with the flavour's own darkest colour rather than pure
+  // black, so they read as depth instead of grime — particularly on Latte,
+  // where a black shadow looks like a smudge.
+  --color-shadow: #{rgba($crust, 0.35)};
+  --color-shadow-strong: #{rgba($crust, 0.55)};
+
+  // Translucent scrim for the focus ring's outer glow.
+  --color-focus-ring: #{rgba(map.get($f, "blue"), 0.4)};
+}
+
+// Brand tokens. Emitted once, outside the flavour blocks, because they are
+// invariant — see the warning above.
+@mixin emit-brand {
+  --brand-gold: #{$brand-gold};
+  --brand-red: #{$brand-red};
+}

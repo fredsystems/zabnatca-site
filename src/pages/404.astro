@@ -1,0 +1,41 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import LinkGroup from "../components/LinkGroup.astro";
+
+// A static 404. nginx serves this document for any unmatched path (see
+// nginx.conf), so it must be reachable without JavaScript and must not depend
+// on the requested URL.
+const links = [
+  { label: "Annual Leave Bidding", href: "/bidding", note: "Current bid schedules and calendars" },
+  { label: "Home", href: "/", note: "About ZAB NATCA" },
+];
+---
+
+<BaseLayout title="Page not found" description="That page does not exist on the ZAB NATCA site.">
+  <article>
+    <header class="page__header">
+      <h1>Page not found</h1>
+      <p class="page__lede">
+        That address does not exist on this site. It may have changed when the site moved off its
+        old platform.
+      </p>
+    </header>
+
+    <LinkGroup id="notfound" title="Try one of these" layout="list" links={links} />
+  </article>
+</BaseLayout>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .page__header {
+    margin-block-end: $space-lg;
+  }
+
+  .page__lede {
+    margin-block-start: $space-sm;
+    font-size: 1.125rem;
+    color: var(--color-subtext1);
+    max-width: $prose-max-width;
+  }
+</style>

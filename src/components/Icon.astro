@@ -1,0 +1,48 @@
+---
+import { ICONS, type IconName } from "./icons";
+
+interface Props {
+  name: IconName;
+  /**
+   * Accessible name. Omit for decorative icons that sit beside their own text
+   * label — the icon is then hidden from assistive technology, which is
+   * correct: announcing "spreadsheet, East" adds nothing over "East".
+   *
+   * Pass a label only when the icon is the sole carrier of meaning.
+   */
+  label?: string;
+  size?: number;
+  class?: string;
+}
+
+const { name, label, size = 20, class: className } = Astro.props;
+
+const icon = ICONS[name];
+const decorative = label === undefined;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  width={size}
+  height={size}
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class:list={["icon", className]}
+  role={decorative ? undefined : "img"}
+  aria-hidden={decorative ? "true" : undefined}
+  aria-label={label}
+  focusable="false"
+  set:html={icon.body}
+/>
+
+<style lang="scss">
+  .icon {
+    // Icons live inside flex rows next to text that can wrap. Without this
+    // they are the first thing the browser squashes.
+    flex-shrink: 0;
+  }
+</style>

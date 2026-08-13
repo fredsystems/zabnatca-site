@@ -1,0 +1,97 @@
+---
+import LinkCard from "./LinkCard.astro";
+
+interface LinkEntry {
+  label: string;
+  href: string;
+  note?: string | undefined;
+}
+
+interface Props {
+  title: string;
+  description?: string | undefined;
+  layout: "grid" | "list";
+  links: LinkEntry[];
+  /** Used to tie the heading to its list via aria-labelledby. */
+  id: string;
+}
+
+const { title, description, layout, links, id } = Astro.props;
+
+const headingId = `group-${id}`;
+---
+
+<section class="group" aria-labelledby={headingId}>
+  <h2 class="group__title" id={headingId}>{title}</h2>
+  {description && <p class="group__description">{description}</p>}
+
+  {
+    /* `role="list"` is required, not redundant: Safari strips list semantics
+       from a <ul> whose list-style is none, which is exactly what the reset
+       does. Without it these groups are announced as plain text. */
+  }
+  <ul class:list={["group__items", `group__items--${layout}`]} role="list">
+    {
+      links.map((link) => (
+        <li>
+          <LinkCard label={link.label} href={link.href} note={link.note} />
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .group {
+    margin-block-start: $space-2xl;
+  }
+
+  .group__title {
+    margin-block-end: $space-xs;
+    // A short warm rule under each group heading, echoing the gold of the Zia
+    // mark without using the brand colour for text.
+    padding-block-end: $space-xs;
+    border-block-end: 2px solid var(--color-accent-warm);
+    // Keep the rule tight to the text instead of spanning the content column.
+    display: inline-block;
+  }
+
+  .group__description {
+    color: var(--color-subtext1);
+    font-size: 0.9375rem;
+    margin-block-end: $space-sm;
+  }
+
+  .group__items {
+    display: grid;
+    gap: $space-sm;
+    margin: 0;
+    padding: 0;
+    margin-block-start: $space-sm;
+  }
+
+  // Single column on phones for both layouts. The distinction only matters
+  // once there is room for more than one column.
+  .group__items--grid {
+    grid-template-columns: 1fr;
+
+    @media (min-width: $bp-tablet) {
+      // `auto-fit` with a minimum keeps the six area links on one or two tidy
+      // rows without hardcoding a column count that breaks when an area is
+      // added or removed.
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    }
+  }
+
+  .group__items--list {
+    grid-template-columns: 1fr;
+
+    // Mixed, sentence-length labels read better in a single wide column than
+    // tiled into ragged boxes.
+    @media (min-width: $bp-desktop) {
+      max-width: 46rem;
+    }
+  }
+</style>

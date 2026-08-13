@@ -1,0 +1,100 @@
+---
+import Icon from "./Icon.astro";
+import type { IconName } from "./icons";
+
+type Tone = "info" | "success" | "warning" | "danger";
+
+interface Props {
+  tone: Tone;
+  // `| undefined` is required, not redundant: `exactOptionalPropertyTypes` is
+  // on, so a bare `title?: string` rejects an explicitly-passed `undefined` —
+  // which is exactly what optional frontmatter fields produce.
+  title?: string | undefined;
+}
+
+const { tone, title } = Astro.props;
+
+// Each tone announces a word before its content so the meaning survives when
+// colour is unavailable — to a screen reader, or to anyone who cannot
+// distinguish the accent colours.
+const TONE_META: Record<Tone, { icon: IconName; announce: string }> = {
+  info: { icon: "info", announce: "Note" },
+  success: { icon: "success", announce: "Confirmed" },
+  warning: { icon: "warning", announce: "Warning" },
+  danger: { icon: "danger", announce: "Important" },
+};
+
+const meta = TONE_META[tone];
+---
+
+<aside class:list={["callout", `callout--${tone}`]}>
+  <Icon name={meta.icon} size={22} class="callout__icon" />
+  <div class="callout__body">
+    <span class="visually-hidden">{meta.announce}:</span>
+    {title && <p class="callout__title">{title}</p>}
+    <div class="callout__text"><slot /></div>
+  </div>
+</aside>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .callout {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-sm;
+
+    padding: $space-md;
+    margin-block: $space-lg;
+    border-radius: $radius-md;
+
+    background-color: var(--color-surface);
+    // The tone is carried by a thick leading edge rather than by tinting the
+    // whole panel. Tinted panels are hard to keep at AA contrast across four
+    // flavours, and impossible on Latte without a bespoke palette.
+    border-inline-start: 4px solid var(--callout-accent);
+    color: var(--color-text);
+  }
+
+  .callout--info {
+    --callout-accent: var(--color-info);
+  }
+
+  .callout--success {
+    --callout-accent: var(--color-success);
+  }
+
+  .callout--warning {
+    --callout-accent: var(--color-warning);
+  }
+
+  .callout--danger {
+    --callout-accent: var(--color-danger);
+  }
+
+  .callout__icon {
+    color: var(--callout-accent);
+    // Optically centre the icon against the first line of text rather than
+    // the top of the box.
+    margin-block-start: 0.1em;
+  }
+
+  .callout__body {
+    min-width: 0;
+  }
+
+  .callout__title {
+    font-weight: 650;
+    color: var(--color-text);
+    margin-block-end: $space-2xs;
+    max-width: none;
+  }
+
+  .callout__text :global(p) {
+    max-width: none;
+  }
+
+  .callout__text :global(p + p) {
+    margin-block-start: $space-sm;
+  }
+</style>

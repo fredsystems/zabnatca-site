@@ -1,0 +1,166 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import CallToAction from "../components/CallToAction.astro";
+import Callout from "../components/Callout.astro";
+import Icon from "../components/Icon.astro";
+import LinkGroup from "../components/LinkGroup.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { renderInline } from "../utils/markdown";
+import { slugParam } from "../utils/routes";
+
+// Every page in the site is rendered by this one route. Adding a page means
+// adding a markdown file to src/content/pages/ — no route file, no
+// registration step, nothing else to keep in sync.
+export async function getStaticPaths() {
+  const pages = await getCollection("pages");
+
+  return (
+    pages
+      // Drafts are visible on the dev server so work in progress can be
+      // previewed, and excluded from the production build so it cannot leak.
+      .filter((page) => import.meta.env.DEV || !page.data.draft)
+      .map((page) => ({
+        params: { slug: slugParam(page.id) },
+        props: { page },
+      }))
+  );
+}
+
+// Declared explicitly rather than inferred from getStaticPaths: Astro's
+// inference erases the props type through the rest-parameter route, leaving
+// `page` as `unknown` and silently disabling type checking for the whole
+// template.
+interface Props {
+  page: CollectionEntry<"pages">;
+}
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+
+const data = page.data;
+const heading = data.heading ?? data.title;
+
+// Rendered as a machine-readable <time>, and formatted for a US audience.
+const updatedIso = data.updated?.toISOString().slice(0, 10);
+const updatedLabel = data.updated?.toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
+---
+
+<BaseLayout title={data.title} description={data.description}>
+  <article>
+    <header class="page__header">
+      <h1>{heading}</h1>
+      {data.lede && <p class="page__lede">{data.lede}</p>}
+
+      {
+        data.cta && (
+          <CallToAction label={data.cta.label} href={data.cta.href} note={data.cta.note} />
+        )
+      }
+
+      {
+        updatedIso && (
+          <p class="page__updated">
+            <Icon name="calendar" size={15} class="page__updated-icon" />
+            Last updated <time datetime={updatedIso}>{updatedLabel}</time>
+          </p>
+        )
+      }
+    </header>
+
+    {
+      /* Callout text is rendered as inline markdown so authors can use links
+         and emphasis in frontmatter, the same as they would in a page body.
+         See src/utils/markdown.ts for why this is safe to inject unescaped. */
+    }
+    {
+      data.callouts.map((callout) => (
+        <Callout tone={callout.tone} title={callout.title}>
+          <p set:html={renderInline(callout.text)} />
+        </Callout>
+      ))
+    }
+
+    {
+      /* The markdown body. Empty on link-only pages such as the bidding page,
+         where all the content lives in `groups:`. */
+    }
+    <div class="page__body">
+      <Content />
+    </div>
+
+    {
+      data.groups.map((group, index) => (
+        <LinkGroup
+          id={String(index)}
+          title={group.title}
+          description={group.description}
+          layout={group.layout}
+          links={group.links}
+        />
+      ))
+    }
+  </article>
+</BaseLayout>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .page__header {
+    margin-block-end: $space-lg;
+  }
+
+  .page__lede {
+    margin-block-start: $space-sm;
+    font-size: 1.125rem;
+    color: var(--color-subtext1);
+    max-width: $prose-max-width;
+  }
+
+  .page__updated {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+
+    margin-block-start: $space-sm;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+    max-width: none;
+  }
+
+  // Spacing for markdown-rendered content, which arrives without any classes
+  // of its own. `:global` is required because the markdown is injected by
+  // <Content /> and so is not touched by Astro's scoping.
+  .page__body {
+    :global(h2) {
+      margin-block-start: $space-xl;
+      margin-block-end: $space-sm;
+    }
+
+    :global(h3) {
+      margin-block-start: $space-lg;
+      margin-block-end: $space-xs;
+    }
+
+    :global(p) {
+      margin-block-end: $space-md;
+    }
+
+    :global(ul) {
+      margin-block-end: $space-md;
+      padding-inline-start: $space-md;
+      max-width: $prose-max-width;
+    }
+
+    // Markdown lists are prose, not navigation, so they get their markers
+    // back — the global reset strips them for the nav-style lists elsewhere.
+    :global(li) {
+      list-style: disc;
+      margin-block-end: $space-2xs;
+    }
+  }
+</style>

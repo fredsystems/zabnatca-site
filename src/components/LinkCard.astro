@@ -1,0 +1,128 @@
+---
+import Icon from "./Icon.astro";
+import {
+  accessibleSuffix,
+  destinationLabel,
+  iconForHref,
+  linkRel,
+  linkTarget,
+} from "../utils/links";
+
+interface Props {
+  label: string;
+  href: string;
+  // See the note in Callout.astro: `exactOptionalPropertyTypes` requires the
+  // explicit `| undefined` for props fed from optional frontmatter.
+  note?: string | undefined;
+}
+
+const { label, href, note } = Astro.props;
+
+// Everything below is derived from the href alone. Page authors write a label
+// and a URL; the icon, new-tab behaviour, rel tokens, destination hint and
+// screen-reader suffix all follow from that.
+const icon = iconForHref(href);
+const rel = linkRel(href);
+const target = linkTarget(href);
+const destination = destinationLabel(href);
+const suffix = accessibleSuffix(href);
+---
+
+<a class="card" href={href} rel={rel} target={target}>
+  <Icon name={icon} size={20} class="card__icon" />
+
+  <span class="card__body">
+    <span class="card__label">
+      {label}
+      {suffix && <span class="visually-hidden">({suffix})</span>}
+    </span>
+    {note && <span class="card__note">{note}</span>}
+    {
+      /* The destination host is shown only when it adds information the label
+         does not already carry — it tells a controller whether they are about
+         to open a spreadsheet on cellular data. Suppressed when a hand-written
+         note is present, to avoid stacking three lines of secondary text. */
+    }
+    {!note && destination && <span class="card__destination">{destination}</span>}
+  </span>
+</a>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .card {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-sm;
+
+    // Comfortably above the 44px minimum: these are tapped on a phone, often
+    // in a hurry.
+    min-height: $touch-target;
+    padding: $space-sm $space-md;
+
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-radius: $radius-md;
+
+    color: var(--color-text);
+    text-decoration: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        border-color $transition-fast,
+        background-color $transition-fast;
+    }
+
+    // Hover deliberately leaves the background alone and moves the border and
+    // shadow instead. Swapping the fill would put the card's muted and accent
+    // text onto a surface Catppuccin does not guarantee contrast against,
+    // silently reintroducing the AA failures this elevation model fixes — and
+    // hover states are not covered by the automated audit, so it would go
+    // unnoticed.
+    &:hover {
+      border-color: var(--color-primary);
+      box-shadow: 0 2px 8px var(--color-shadow);
+      text-decoration: none;
+    }
+
+    // Cards are surfaces, not body copy, so they keep their text colour when
+    // visited. The visited state is carried by the icon instead — see below.
+    &:visited {
+      color: var(--color-text);
+    }
+
+    &:visited .card__icon {
+      color: var(--color-visited);
+    }
+  }
+
+  .card__icon {
+    color: var(--color-primary);
+    margin-block-start: 0.15em;
+  }
+
+  .card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .card__label {
+    font-weight: 550;
+    line-height: 1.35;
+  }
+
+  .card__note {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+    line-height: 1.4;
+  }
+
+  .card__destination {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    // Long Google URLs must not stretch the grid column.
+    overflow-wrap: anywhere;
+  }
+</style>

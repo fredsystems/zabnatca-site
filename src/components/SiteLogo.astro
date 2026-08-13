@@ -1,0 +1,38 @@
+---
+import { Image } from "astro:assets";
+import logo from "../assets/zabnatca-logo.png";
+
+interface Props {
+  size?: number;
+  /**
+   * Set only when the logo is not accompanied by the "ZAB NATCA" wordmark.
+   * Defaults to empty, which hides it from assistive technology — the correct
+   * treatment when the adjacent text already names the organisation, since
+   * otherwise a screen reader reads the name twice.
+   */
+  alt?: string;
+  class?: string;
+  eager?: boolean;
+}
+
+const { size = 44, alt = "", class: className, eager = false } = Astro.props;
+---
+
+<Image
+  src={logo}
+  alt={alt}
+  width={size}
+  height={size}
+  densities={[1, 2]}
+  loading={eager ? "eager" : "lazy"}
+  class:list={["site-logo", className]}
+/>
+
+<style lang="scss">
+  .site-logo {
+    // The Zia mark is a square with a transparent background and no matte, so
+    // it needs no plate or border to sit on any flavour's surface.
+    height: auto;
+    flex-shrink: 0;
+  }
+</style>

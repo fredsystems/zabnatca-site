@@ -1,0 +1,34 @@
+// Global stylesheet. Imported exactly once, by BaseLayout.astro.
+//
+// Order matters: tokens and the theme must be emitted before the reset and
+// typography consume them.
+
+@use "flavors";
+@use "theme";
+@use "reset";
+@use "typography";
+
+// The active flavour, chosen by `theme.$active-flavor` in `_theme.scss`, plus
+// the invariant brand tokens.
+:root {
+  @include theme.emit-flavor(theme.$active-flavor);
+  @include theme.emit-brand;
+}
+
+// Every flavour is additionally emitted as an attribute override. This is what
+// makes "the boss doesn't like it" a five-second conversation instead of a
+// rebuild: set `data-flavor` on <html> in devtools and the entire site
+// re-themes live, with no JavaScript and no server round trip.
+//
+// The cost is small and bounded — roughly 30 custom-property declarations per
+// flavour, which gzip extremely well because the property names repeat
+// verbatim. It is emitted in production deliberately, so alternatives can be
+// demonstrated against the real deployed site rather than a local dev server.
+//
+// To make a flavour the permanent default, change `$active-flavor` and
+// rebuild; do not ship a hardcoded `data-flavor` attribute in the layout.
+@each $name in flavors.$flavor-names {
+  [data-flavor="#{$name}"] {
+    @include theme.emit-flavor($name);
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "name": "zabnatca-site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Website for ZAB NATCA, the National Air Traffic Controllers Association local at Albuquerque ARTCC",
+  "license": "UNLICENSED",
+  "author": "Fred Clausen",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "allowScripts": {
+    "esbuild": false,
+    "@parcel/watcher": false
+  },
+  "overrides": {
+    "playwright-core": "1.61.1"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "sync": "astro sync",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "prettier --write --plugin=prettier-plugin-astro \"**/*.astro\"",
+    "format:check": "prettier --check --plugin=prettier-plugin-astro \"**/*.astro\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "assets:logo": "./scripts/generate-logo-assets.sh"
+  },
+  "dependencies": {
+    "astro": "7.2.1",
+    "marked": "18.0.9"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.10",
+    "@astrojs/sitemap": "3.7.3",
+    "@axe-core/playwright": "4.13.0",
+    "@playwright/test": "1.61.1",
+    "@vitest/coverage-v8": "4.1.10",
+    "prettier": "3.9.6",
+    "prettier-plugin-astro": "0.14.1",
+    "sass": "1.102.0",
+    "typescript": "6.0.3",
+    "vitest": "4.1.10"
+  }
+}
