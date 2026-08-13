@@ -1,0 +1,81 @@
+---
+name: Test
+
+on:
+  merge_group:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Types, lint and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@8aa03977d8d733052d78f4e008a241fd1dbf36b3 # v31
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+
+      # `npm run check` is `astro check`. It replaces the shared pre-commit
+      # `tsc` hook, which is disabled in flake.nix because it cannot parse
+      # `.astro` files — see the comment there. It also validates every
+      # content file against the Zod schema in src/content.config.ts.
+      #
+      # `npm run lint` uses the biome binary from the nix dev shell rather than
+      # an npm-installed one: the @biomejs/biome package ships a dynamically
+      # linked executable that will not run on NixOS.
+      - name: Check types, lint and test
+        run: |
+          nix develop --command bash -c '
+            set -euo pipefail
+            npm ci
+            npm run check
+            npm run lint
+            npm run format:check
+            npm run test:coverage
+          '
+
+  e2e:
+    name: End-to-end and accessibility
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      # Plain node here, not nix. The `.#e2e` dev shell exists to give NixOS
+      # workstations browsers that actually run, because Playwright's own
+      # downloads are dynamically linked against an FHS layout NixOS does not
+      # have. A GitHub runner is ordinary Ubuntu, so letting Playwright fetch
+      # its own browsers is both correct and far cheaper than realising a
+      # 2.1 GiB nix closure.
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Both Playwright projects (desktop and the Pixel 5 mobile emulation)
+      # run on chromium, so only that browser is needed.
+      - name: Install Playwright chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        run: npm run test:e2e
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
