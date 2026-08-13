@@ -34,6 +34,21 @@
 
           src = ./.;
 
+          # Binary assets must never reach the whitespace-fixing hooks. The
+          # shared base already excludes .png and .jpg, but not these.
+          #
+          # This is not theoretical: `mixed-line-ending` and
+          # `end-of-file-fixer` between them rewrote public/favicon.ico,
+          # growing it by a byte. ICO happens to tolerate trailing garbage so
+          # it still rendered, which is precisely what makes the failure mode
+          # dangerous -- a corrupted binary that still looks fine.
+          extraExcludes = [
+            "\\.ico$"
+            "\\.webp$"
+            "\\.avif$"
+            "\\.woff2?$"
+          ];
+
           check_javascript = true;
           check_docker = true;
           check_python = false;
