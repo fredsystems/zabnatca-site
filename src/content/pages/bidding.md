@@ -2,7 +2,7 @@
 title: Annual Leave Bidding
 description: Current annual leave bidding information for Albuquerque Center — bid schedules, leave calendars, OT tracks and bidding line contacts for all six areas.
 heading: 2026 Annual Leave Bidding
-lede: Bid schedules, leave calendars and overtime tracks for all six areas, plus how to reach the bidding line.
+lede: Pick your area for its bid schedule, leave calendar and OT tracks. Contact details and supporting documents are further down.
 navLabel: Bidding
 order: 2
 updated: 2026-08-13
@@ -13,6 +13,58 @@ callouts:
       If your phone is set to dark mode, the colors in the Google calendars
       below may appear reversed. Switch your phone to light mode before reading
       a calendar if the shading does not look right.
+areas:
+  title: Your area
+  description: Select an area to see only its documents.
+  items:
+    - name: East
+      links:
+        - label: Bid schedule
+          href: "https://docs.google.com/spreadsheets/d/1kAHQgnw2rbU_aExwskSRpbCxMfGnRrD-M9QtPfh5B7I/edit?usp=sharing"
+        - label: 2026 leave calendar
+          href: "https://docs.google.com/spreadsheets/d/1X2oeeZz0Yxi6T4XvI_n31tQ9vuray2oKM6Xr026G09Y/edit?usp=sharing"
+        - label: 2026 OT tracks
+          href: "https://docs.google.com/spreadsheets/d/1tqwBQ_6cclY8FCsAcfw9WlY5Oq1Qxo1Z4XaDfEuYOqc/edit?usp=sharing"
+    - name: North
+      links:
+        - label: Bid schedule
+          href: "https://docs.google.com/spreadsheets/d/1FmIRMxYY0GMNr461MLALbai_7dpp4bePwETVKorlZfs/edit?usp=sharing"
+        - label: 2026 leave calendar
+          href: "https://docs.google.com/spreadsheets/d/1GYFvIrw8nhMo2U7aHRjAcbwep0dGz3povWX7Hy8Utrk/edit?usp=sharing"
+        - label: 2026 OT tracks
+          href: "https://docs.google.com/spreadsheets/d/1RXjnDuJ_NSjG7FaGX5RXVfIMYWDwOx_QUSI_Gx3qBMs/edit?usp=sharing"
+    - name: North West
+      links:
+        - label: Bid schedule
+          href: "https://docs.google.com/spreadsheets/d/1dQjy0LgpmmQEO2_Uvt8DvwLUPMY9QFASFNN6OjIqZkA/edit?usp=sharing"
+        - label: 2026 leave calendar
+          href: "https://docs.google.com/spreadsheets/d/18wm14YgnEbstKz9zTzlp1-mbF_uHMPagI4TDhJeKUJs/edit?usp=sharing"
+        - label: 2026 OT tracks
+          href: "https://docs.google.com/spreadsheets/d/1GDf-OpOy5AJ3SRRnMCe-rhQ8-z2p9gk-T8cJDmfac8w/edit?usp=sharing"
+    - name: South East
+      links:
+        - label: Bid schedule
+          href: "https://docs.google.com/spreadsheets/d/1G8Tk1ndBLZAgtgBJRe3_VyXf1mYgJkCohg6P546vrOk/edit?usp=sharing"
+        - label: 2026 leave calendar
+          href: "https://docs.google.com/spreadsheets/d/1ByDnaTdZGmqIJ4oibOvAOSlEEZM8INmWRUmQrF2p6qo/edit?usp=sharing"
+        - label: 2026 OT tracks
+          href: "https://docs.google.com/spreadsheets/d/1sdmuoWBfvH_XKsam44yWFNxcrmcMJEbd5jH2p3YDo8I/edit?usp=sharing"
+    - name: South West
+      links:
+        - label: Bid schedule
+          href: "https://docs.google.com/spreadsheets/d/16vPUbcH8qcNLCqh8Nhob3-X7hheVobs7kjFnDmg5UoA/edit?usp=sharing"
+        - label: 2026 leave calendar
+          href: "https://docs.google.com/spreadsheets/d/1JP12nnqQLPZyysIm_5FkDMHllcXcg3KeWuOOzzYy5mM/edit?usp=sharing"
+        - label: 2026 OT tracks
+          href: "https://docs.google.com/spreadsheets/d/1C4TgP1qV6csm4LmO6pXOmmADDL6h5ylDlgFsRfRgZBs/edit?usp=sharing"
+    - name: TMU
+      links:
+        - label: Bid schedule
+          href: "https://docs.google.com/spreadsheets/d/1Zfj1B1aY5JaxUR3KRRnnnUa5KJC3wF_DK6eLs6HNtck/edit?usp=sharing"
+        - label: 2026 leave calendar
+          href: "https://docs.google.com/spreadsheets/d/1DxdqT54qrqzseDsZ5tou1VRBFC-Ljr5WJeEUT4j1MVM/edit?usp=sharing"
+        - label: 2026 OT tracks
+          href: "https://docs.google.com/spreadsheets/d/1fYSCLQDl3Y2iTAn4P9wyacehcGCc1jbTPqI9SHF9gnQ/edit?usp=sharing"
 groups:
   - title: Bidding contact and useful links
     layout: list
@@ -40,60 +92,13 @@ groups:
       - label: 2025 leave calendars
         href: /2025-leave
         note: Archive — not current bidding
-  - title: Bid schedule
-    layout: grid
-    links:
-      - label: East
-        href: "https://docs.google.com/spreadsheets/d/1kAHQgnw2rbU_aExwskSRpbCxMfGnRrD-M9QtPfh5B7I/edit?usp=sharing"
-      - label: North
-        href: "https://docs.google.com/spreadsheets/d/1FmIRMxYY0GMNr461MLALbai_7dpp4bePwETVKorlZfs/edit?usp=sharing"
-      - label: North West
-        href: "https://docs.google.com/spreadsheets/d/1dQjy0LgpmmQEO2_Uvt8DvwLUPMY9QFASFNN6OjIqZkA/edit?usp=sharing"
-      - label: South East
-        href: "https://docs.google.com/spreadsheets/d/1G8Tk1ndBLZAgtgBJRe3_VyXf1mYgJkCohg6P546vrOk/edit?usp=sharing"
-      - label: South West
-        href: "https://docs.google.com/spreadsheets/d/16vPUbcH8qcNLCqh8Nhob3-X7hheVobs7kjFnDmg5UoA/edit?usp=sharing"
-      - label: TMU
-        href: "https://docs.google.com/spreadsheets/d/1Zfj1B1aY5JaxUR3KRRnnnUa5KJC3wF_DK6eLs6HNtck/edit?usp=sharing"
-  - title: 2026 leave calendars
-    layout: grid
-    links:
-      - label: East
-        href: "https://docs.google.com/spreadsheets/d/1X2oeeZz0Yxi6T4XvI_n31tQ9vuray2oKM6Xr026G09Y/edit?usp=sharing"
-      - label: North
-        href: "https://docs.google.com/spreadsheets/d/1GYFvIrw8nhMo2U7aHRjAcbwep0dGz3povWX7Hy8Utrk/edit?usp=sharing"
-      - label: North West
-        href: "https://docs.google.com/spreadsheets/d/18wm14YgnEbstKz9zTzlp1-mbF_uHMPagI4TDhJeKUJs/edit?usp=sharing"
-      - label: South East
-        href: "https://docs.google.com/spreadsheets/d/1ByDnaTdZGmqIJ4oibOvAOSlEEZM8INmWRUmQrF2p6qo/edit?usp=sharing"
-      - label: South West
-        href: "https://docs.google.com/spreadsheets/d/1JP12nnqQLPZyysIm_5FkDMHllcXcg3KeWuOOzzYy5mM/edit?usp=sharing"
-      - label: TMU
-        href: "https://docs.google.com/spreadsheets/d/1DxdqT54qrqzseDsZ5tou1VRBFC-Ljr5WJeEUT4j1MVM/edit?usp=sharing"
-  - title: Example tracks
+  - title: Reference documents
     layout: list
     links:
       - label: Example tracks
         href: "https://docs.google.com/spreadsheets/d/18DAHbhF4rb85OSeuXLSHKnkNTkiv5Fo3PGWg8ZgzIyY/edit?usp=sharing"
         note: Also published as "OT Tracks" on the previous site — same document
-  - title: 2026 OT tracks
-    layout: grid
-    links:
-      - label: East
-        href: "https://docs.google.com/spreadsheets/d/1tqwBQ_6cclY8FCsAcfw9WlY5Oq1Qxo1Z4XaDfEuYOqc/edit?usp=sharing"
-      - label: North
-        href: "https://docs.google.com/spreadsheets/d/1RXjnDuJ_NSjG7FaGX5RXVfIMYWDwOx_QUSI_Gx3qBMs/edit?usp=sharing"
-      - label: North West
-        href: "https://docs.google.com/spreadsheets/d/1GDf-OpOy5AJ3SRRnMCe-rhQ8-z2p9gk-T8cJDmfac8w/edit?usp=sharing"
-      - label: South East
-        href: "https://docs.google.com/spreadsheets/d/1sdmuoWBfvH_XKsam44yWFNxcrmcMJEbd5jH2p3YDo8I/edit?usp=sharing"
-      - label: South West
-        href: "https://docs.google.com/spreadsheets/d/1C4TgP1qV6csm4LmO6pXOmmADDL6h5ylDlgFsRfRgZBs/edit?usp=sharing"
-      - label: TMU
-        href: "https://docs.google.com/spreadsheets/d/1fYSCLQDl3Y2iTAn4P9wyacehcGCc1jbTPqI9SHF9gnQ/edit?usp=sharing"
-  - title: BWS and leave information
-    layout: list
-    links:
       - label: BWS slide show
         href: "https://docs.google.com/presentation/d/1chgYmLkkrSPlAf5_IxaGsWma_2jVD0DhgP4Xw7i55m8/edit?usp=sharing"
+        note: BWS and leave information
 ---

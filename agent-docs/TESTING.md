@@ -37,13 +37,15 @@ npm test
 npm run test:coverage
 ```
 
-Vitest covers `src/utils/`, currently 57 tests over three modules:
+Vitest covers `src/utils/`, currently 68 tests over four modules:
 
 - `links.ts` - classifying an address into internal, external, `tel:` or
   `mailto:`, and deriving the icon, `rel`, `target` and screen-reader text.
 - `routes.ts` - mapping content entry ids to URLs, including the `index.md`
   to `/` special case.
 - `markdown.ts` - inline markdown rendering for frontmatter fields.
+- `slug.ts` - deriving unique element ids from area names for the tab
+  controls.
 
 Coverage thresholds are 90% lines, functions and statements, 85% branches,
 measured over `src/utils/` only. `.astro` components are covered by Playwright
@@ -68,6 +70,27 @@ to get wrong and invisible when it breaks:
   exact host comparison, not a substring check.
 - `slugParam("index")` must return `undefined`, not `""`. Astro renders a rest
   parameter of `undefined` at the site root; an empty string is a build error.
+- Two areas must never produce the same slug. A duplicate `id` silently breaks
+  the `<label for>` association, so tapping one area's tab would open a
+  different area's panel.
+
+### Area tabs
+
+`e2e/area-tabs.spec.ts` covers the CSS-only tabs: exactly one panel visible at
+a time, every area selectable, three documents per area, keyboard operation by
+arrow key, tab targets clearing 44px, and the contact block sitting below the
+tabs.
+
+Two of those matter more than the rest. The tabs must keep working with
+JavaScript disabled, because they are the one interactive-feeling part of a
+site that ships no scripts. And hidden panels must stay unreachable by
+keyboard - they are hidden with `display: none` specifically so their links
+leave the tab order, rather than with `visibility` or opacity, which would
+strand a keyboard user in content they cannot see.
+
+When asserting on tab names, pass `exact: true`. Playwright matches accessible
+names by substring, so `getByRole("radio", { name: "East" })` also matches
+"South East" and the assertion fails in a confusing way.
 
 ## End-to-end and accessibility
 
@@ -78,12 +101,23 @@ nix develop .#e2e --command npm run test:e2e
 The second dev shell is required because the Playwright browsers are a 2.1 GiB
 closure kept out of the default shell. See `ARCHITECTURE.md`.
 
-Tests run against `npm run preview`, which serves the real `dist/` output, not
-the dev server. Assertions therefore cover the artifact that actually ships,
-including minified CSS, hashed asset URLs and directory-style routing.
+Tests run against the preview server, which serves the real `dist/` output,
+not the dev server. Assertions therefore cover the artifact that actually
+ships, including minified CSS, hashed asset URLs and directory-style routing.
 
 Two projects run: desktop, and a Pixel 5 mobile emulation. Mobile is a
 first-class target, not an afterthought.
+
+### Why there is no webServer block
+
+Playwright's `webServer` option is not used. Astro 7's `astro preview`
+daemonises: it forks a detached server, prints its pid and returns after about
+two seconds. Playwright expects the process it spawns to stay in the
+foreground, so it aborts with "webServer exited early".
+
+`e2e/global-setup.ts` drives the daemon instead - stop, build, start, wait for
+a response - and `e2e/global-teardown.ts` stops it again. Nothing is left
+listening after a run.
 
 ### Accessibility auditing
 
@@ -132,14 +166,28 @@ see everything at once.
 A test that fails intermittently is a broken test. Do not retry it, skip it,
 or raise its timeout to make it pass. Find the cause.
 
-One trap has already been hit here. A stale `astro preview` process from an
-earlier shell held port 4321, so a new preview silently failed to bind and the
-audit ran against a previous build - reporting failures that were already
-fixed. If results look impossible, confirm what is actually listening:
+One trap has already been hit here twice, and it is worth recognising. Because
+the preview server is a detached daemon, one left over from an earlier run
+keeps listening on port 4321. Anything that treats "the port answers" as "the
+server is current" then runs the whole suite against stale HTML.
+
+It produced two impossible-looking results during development: an
+accessibility audit reporting contrast failures that had already been fixed,
+and a tab suite failing on markup that was plainly present in the source.
+
+The global setup now stops any stale daemon before building, so this should
+not recur. If results still look impossible, check what is actually listening
+and what it is serving:
 
 ```bash
 ss -lntp | grep 4321
+npx astro preview status
+npx astro preview stop
 ```
+
+Note that `pkill -f "astro preview"` does not match it - the process command
+line is `astro.mjs preview`. Worse, that pattern matches the shell running the
+`pkill` itself, so the command appears to hang while killing its own session.
 
 ## Before opening a pull request
 

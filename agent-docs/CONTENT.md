@@ -43,7 +43,8 @@ It cannot silently publish a broken page.
 | `updated`     | no       | Date, shown as "Last updated"                     |
 | `cta`         | no       | One prominent button under the lede               |
 | `callouts`    | no       | Highlighted notices above the body                |
-| `groups`      | no       | Clusters of links below the body                  |
+| `areas`       | no       | Per-area tabs, shown above `groups`               |
+| `groups`      | no       | Clusters of links below the areas                 |
 
 A page left out of the nav is still published and still reachable at its
 address. That is how `2025-leave.md` works: anyone following an old link finds
@@ -113,6 +114,50 @@ groups:
 
 Both layouts are a single column on a phone. The difference only applies once
 there is room for more.
+
+## Area tabs
+
+`areas` renders a row of tabs. The reader picks their area and sees only that
+area's documents.
+
+```yaml
+areas:
+  title: Your area
+  description: Select an area to see only its documents.
+  items:
+    - name: East
+      links:
+        - label: Bid schedule
+          href: "https://docs.google.com/spreadsheets/d/abc/edit"
+        - label: 2026 leave calendar
+          href: "https://docs.google.com/spreadsheets/d/def/edit"
+        - label: 2026 OT tracks
+          href: "https://docs.google.com/spreadsheets/d/ghi/edit"
+    - name: TMU
+      links:
+        - label: Bid schedule
+          href: "https://docs.google.com/spreadsheets/d/jkl/edit"
+```
+
+Each area takes a `name`, an optional `note` shown at the top of its panel,
+and its `links`. The first area is selected when the page loads.
+
+This replaced three separate grids that each listed all six areas. Finding
+your own area meant scanning three six-item lists of near-identical labels; now
+it is one tap and three links.
+
+A few things worth knowing:
+
+- The tabs are pure CSS and work with JavaScript switched off. Nothing needs
+  to be added to make that true, but adding a script to this page would break
+  it.
+- Switching tabs does not reload the page or change the address.
+- Area names must be distinct. If two are the same, the second gets a numeric
+  suffix internally so the tabs keep working.
+- Twelve areas is the maximum. Beyond that the build fails with a message
+  naming the field.
+- Areas always render above `groups`, whatever order the frontmatter is
+  written in.
 
 ## Callouts
 
@@ -188,10 +233,11 @@ and links all work.
 
 When bidding moves to a new year:
 
-1. Rename the previous calendars into a new archive page, following
+1. Move the previous calendars into a new archive page, following
    `2025-leave.md`. Give it a `danger` callout saying it is not current, and
    no `navLabel`.
-2. Update the links and the `heading` in `bidding.md`.
+2. Update the three links under each area in `bidding.md`, plus the `heading`
+   and the year in each label.
 3. Update `updated:` on both.
 4. Point the archive link in `bidding.md` at the new archive page.
 

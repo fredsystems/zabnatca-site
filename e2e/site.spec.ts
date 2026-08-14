@@ -18,7 +18,11 @@ test.describe("zero JavaScript", () => {
 
     await page.goto("/bidding");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Annual Leave Bidding");
-    await expect(page.getByRole("link", { name: /East/ }).first()).toBeVisible();
+
+    // The default area's documents are reachable with no scripting at all.
+    await expect(
+      page.locator('.areas__panel[data-area="east"]').getByRole("link", { name: "Bid schedule" }),
+    ).toBeVisible();
 
     await context.close();
   });

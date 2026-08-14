@@ -1,5 +1,6 @@
 ---
 import { getCollection, render, type CollectionEntry } from "astro:content";
+import AreaTabs from "../components/AreaTabs.astro";
 import CallToAction from "../components/CallToAction.astro";
 import Callout from "../components/Callout.astro";
 import Icon from "../components/Icon.astro";
@@ -92,6 +93,21 @@ const updatedLabel = data.updated?.toLocaleDateString("en-US", {
     <div class="page__body">
       <Content />
     </div>
+
+    {
+      /* Areas come before the generic groups: on the bidding page they are
+         what almost everyone arrived for, so the contact block and supporting
+         documents sit underneath them. */
+    }
+    {
+      data.areas && (
+        <AreaTabs
+          title={data.areas.title}
+          description={data.areas.description}
+          areas={data.areas.items}
+        />
+      )
+    }
 
     {
       data.groups.map((group, index) => (

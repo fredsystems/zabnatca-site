@@ -1,0 +1,231 @@
+---
+import LinkCard from "./LinkCard.astro";
+import { uniqueSlugs } from "../utils/slug";
+
+interface AreaLink {
+  label: string;
+  href: string;
+  note?: string | undefined;
+}
+
+interface Area {
+  name: string;
+  note?: string | undefined;
+  links: AreaLink[];
+}
+
+interface Props {
+  title: string;
+  description?: string | undefined;
+  areas: Area[];
+}
+
+const { title, description, areas } = Astro.props;
+
+const headingId = "areas-title";
+
+// The radio group name. All inputs must share it so the browser enforces
+// single selection, which is what makes this behave as tabs.
+const groupName = "zab-area";
+
+const slugs = uniqueSlugs(areas.map((area) => area.name));
+---
+
+{
+  /*
+   * CSS-only tabs, built from hidden radio inputs.
+   *
+   * Why radios and not `role="tab"`: the ARIA tab pattern requires JavaScript
+   * to be correct. It expects roving tabindex, arrow-key navigation and
+   * managed `aria-selected`. Applying those roles to static markup would
+   * announce a widget that then does not behave like one — worse than no
+   * pattern at all. Radios are natively focusable, natively arrow-key
+   * navigable, and announce as "East, radio button, 1 of 6", which is an
+   * accurate description of what this is.
+   *
+   * Why not `:target`: it would put the area in the URL, which is appealing,
+   * but the browser scrolls to the targeted element on activation. On a phone
+   * that jump lands the reader somewhere they did not ask to be.
+   *
+   * The inputs are siblings of both the label row and the panel container so
+   * `:checked ~` can reach across to both. Do not nest them.
+   */
+}
+<section class="areas" aria-labelledby={headingId}>
+  <h2 class="areas__title" id={headingId}>{title}</h2>
+  {description && <p class="areas__description">{description}</p>}
+
+  <div class="areas__tabs">
+    {
+      slugs.map((slug, index) => (
+        <input
+          class="areas__radio"
+          type="radio"
+          name={groupName}
+          id={`${groupName}-${slug}`}
+          checked={index === 0}
+        />
+      ))
+    }
+
+    <div class="areas__labels">
+      {
+        areas.map((area, index) => (
+          <label class="areas__label" for={`${groupName}-${slugs[index]}`}>
+            {area.name}
+          </label>
+        ))
+      }
+    </div>
+
+    <div class="areas__panels">
+      {
+        areas.map((area, index) => (
+          <div class="areas__panel" data-area={slugs[index]}>
+            {/* The visible label is the tab itself, so the panel heading is
+                for assistive technology and document structure only. */}
+            <h3 class="visually-hidden">{area.name}</h3>
+            {area.note && <p class="areas__note">{area.note}</p>}
+
+            <ul class="areas__links" role="list">
+              {area.links.map((link) => (
+                <li>
+                  <LinkCard label={link.label} href={link.href} note={link.note} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  // Upper bound for the generated selectors below. Kept in sync with the
+  // `.max(12)` on `items` in src/content.config.ts, which fails the build with
+  // a useful message rather than letting extra tabs render inert.
+  $max-areas: 12;
+
+  .areas {
+    margin-block-start: $space-2xl;
+  }
+
+  .areas__title {
+    margin-block-end: $space-xs;
+    padding-block-end: $space-xs;
+    border-block-end: 2px solid var(--color-accent-warm);
+    display: inline-block;
+  }
+
+  .areas__description {
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    margin-block-end: $space-md;
+  }
+
+  .areas__tabs {
+    // Anchors the absolutely positioned radios.
+    position: relative;
+  }
+
+  // Visually hidden but still focusable and still in the tab order. Not
+  // `display: none` or `visibility: hidden`, either of which would remove the
+  // inputs from the accessibility tree and make the tabs keyboard-unreachable.
+  .areas__radio {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .areas__labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xs;
+    margin-block-end: $space-md;
+  }
+
+  // Wraps rather than scrolling horizontally. A scrolling tab strip hides
+  // options off-screen with no affordance, and this page is read on 320px
+  // phones where three of the six names would be invisible.
+  .areas__label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: $touch-target;
+    padding-inline: $space-md;
+
+    font-size: 0.9375rem;
+    font-weight: 550;
+    color: var(--color-text-muted);
+
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-radius: $radius-pill;
+    cursor: pointer;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        color $transition-fast,
+        border-color $transition-fast;
+    }
+
+    &:hover {
+      color: var(--color-text);
+      border-color: var(--color-primary);
+    }
+  }
+
+  .areas__panel {
+    display: none;
+  }
+
+  .areas__note {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    margin-block-end: $space-sm;
+  }
+
+  .areas__links {
+    display: grid;
+    gap: $space-sm;
+    grid-template-columns: 1fr;
+    margin: 0;
+    padding: 0;
+
+    @media (min-width: $bp-tablet) {
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    }
+  }
+
+  // Generated pairings. `:nth-of-type` on the inputs avoids having to write
+  // the ids into the stylesheet, which Sass could not know at build time.
+  @for $i from 1 through $max-areas {
+    .areas__radio:nth-of-type(#{$i}):checked {
+      ~ .areas__labels > .areas__label:nth-child(#{$i}) {
+        color: var(--color-on-primary);
+        background-color: var(--color-primary);
+        border-color: var(--color-primary);
+      }
+
+      ~ .areas__panels > .areas__panel:nth-child(#{$i}) {
+        display: block;
+      }
+    }
+
+    // The focused control is off-screen, so the ring has to be drawn on the
+    // label the user actually sees. Without this the tabs are keyboard
+    // operable but give no visible indication of focus.
+    .areas__radio:nth-of-type(#{$i}):focus-visible
+      ~ .areas__labels
+      > .areas__label:nth-child(#{$i}) {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+  }
+</style>
