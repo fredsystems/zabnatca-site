@@ -22,9 +22,17 @@ import { BASE_URL } from "./server";
  * so nothing is left listening.
  */
 
-function runAstro(args: string[], allowFailure = false): void {
+/**
+ * @param detaches - whether the command leaves a background process behind.
+ *   Those must not inherit stdio. The preview daemon outlives this process, so
+ *   inheriting would leave it holding the parent's stdout and stderr pipes
+ *   open. A shell does not care, but a GitHub Actions runner waits for every
+ *   handle on a step's pipe to close before the step is considered finished —
+ *   so the job hangs indefinitely after the tests have already passed.
+ */
+function runAstro(args: string[], { allowFailure = false, detaches = false } = {}): void {
   try {
-    execFileSync("npx", ["astro", ...args], { stdio: "inherit" });
+    execFileSync("npx", ["astro", ...args], { stdio: detaches ? "ignore" : "inherit" });
   } catch (error) {
     if (!allowFailure) {
       throw error;
@@ -55,13 +63,13 @@ async function waitForServer(timeoutMs: number): Promise<void> {
 export default async function globalSetup(): Promise<void> {
   // Clear any daemon left behind by an interrupted run, so the build below is
   // guaranteed to be what the tests actually exercise.
-  runAstro(["preview", "stop"], true);
+  runAstro(["preview", "stop"], { allowFailure: true, detaches: true });
 
   // `npm run build` is `astro check && astro build`, so a type error or a
   // content file that violates the schema fails here rather than surfacing as
   // a confusing pile of failed assertions.
   execFileSync("npm", ["run", "build"], { stdio: "inherit" });
 
-  runAstro(["preview"]);
+  runAstro(["preview"], { detaches: true });
   await waitForServer(60_000);
 }

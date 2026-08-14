@@ -16,6 +16,7 @@ jobs:
   checks:
     name: Types, lint and unit tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -47,6 +48,10 @@ jobs:
   e2e:
     name: End-to-end and accessibility
     runs-on: ubuntu-latest
+    # The suite finishes in well under a minute locally. A bound this tight
+    # turns a hang into a fast, obvious failure instead of a job that sits
+    # burning runner minutes until the six-hour default expires.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
