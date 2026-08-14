@@ -1,7 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-
-const PORT = 4321;
-const BASE_URL = `http://localhost:${PORT}`;
+import { BASE_URL } from "./e2e/server";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -30,14 +28,14 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 5"] } },
   ],
 
-  webServer: {
-    // Tests run against `preview`, which serves the real `dist/` output, not
-    // against the dev server. That means the assertions cover the artifact
-    // that actually ships — minified CSS, hashed asset URLs and directory-style
-    // routing included.
-    command: "npm run build && npm run preview",
-    url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
+  // The build and preview server are driven by these rather than by
+  // Playwright's `webServer` option, because Astro 7's preview server
+  // daemonises and `webServer` requires a process that stays in the
+  // foreground. The full explanation is in e2e/global-setup.ts.
+  //
+  // Tests therefore run against the real `dist/` output rather than the dev
+  // server, so assertions cover the artifact that actually ships — minified
+  // CSS, hashed asset URLs and directory-style routing included.
+  globalSetup: "./e2e/global-setup.ts",
+  globalTeardown: "./e2e/global-teardown.ts",
 });
