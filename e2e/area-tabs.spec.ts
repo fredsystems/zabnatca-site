@@ -63,9 +63,13 @@ test.describe("area tabs", () => {
 
       const panel = page.locator(`.areas__panel[data-area="${area.slug}"]`);
 
-      await expect(panel.getByRole("link", { name: "Bid schedule" })).toBeVisible();
-      await expect(panel.getByRole("link", { name: /leave calendar/ })).toBeVisible();
-      await expect(panel.getByRole("link", { name: /OT tracks/ })).toBeVisible();
+      // Case-insensitive, and tolerant of the area name being part of the
+      // label. Link text deliberately reads "East Bid Schedule" rather than
+      // "Bid schedule": WCAG 2.4.4 wants a link to make sense out of context,
+      // and six identical "Bid schedule" links do not.
+      await expect(panel.getByRole("link", { name: /bid schedule/i })).toBeVisible();
+      await expect(panel.getByRole("link", { name: /leave calendar/i })).toBeVisible();
+      await expect(panel.getByRole("link", { name: /ot tracks/i })).toBeVisible();
       await expect(panel.getByRole("link")).toHaveCount(3);
     }
   });

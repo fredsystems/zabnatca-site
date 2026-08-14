@@ -21,7 +21,7 @@ test.describe("zero JavaScript", () => {
 
     // The default area's documents are reachable with no scripting at all.
     await expect(
-      page.locator('.areas__panel[data-area="east"]').getByRole("link", { name: "Bid schedule" }),
+      page.locator('.areas__panel[data-area="east"]').getByRole("link", { name: /bid schedule/i }),
     ).toBeVisible();
 
     await context.close();
