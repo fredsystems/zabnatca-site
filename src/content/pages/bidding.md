@@ -19,51 +19,51 @@ areas:
   items:
     - name: East
       links:
-        - label: Bid schedule
+        - label: East Bid Schedule
           href: "https://docs.google.com/spreadsheets/d/1kAHQgnw2rbU_aExwskSRpbCxMfGnRrD-M9QtPfh5B7I/edit?usp=sharing"
-        - label: 2026 leave calendar
+        - label: 2026 East Leave Calendar
           href: "https://docs.google.com/spreadsheets/d/1X2oeeZz0Yxi6T4XvI_n31tQ9vuray2oKM6Xr026G09Y/edit?usp=sharing"
-        - label: 2026 OT tracks
+        - label: 2026 East OT Tracks
           href: "https://docs.google.com/spreadsheets/d/1tqwBQ_6cclY8FCsAcfw9WlY5Oq1Qxo1Z4XaDfEuYOqc/edit?usp=sharing"
     - name: North
       links:
-        - label: Bid schedule
+        - label: North Bid Schedule
           href: "https://docs.google.com/spreadsheets/d/1FmIRMxYY0GMNr461MLALbai_7dpp4bePwETVKorlZfs/edit?usp=sharing"
-        - label: 2026 leave calendar
+        - label: 2026 North Leave Calendar
           href: "https://docs.google.com/spreadsheets/d/1GYFvIrw8nhMo2U7aHRjAcbwep0dGz3povWX7Hy8Utrk/edit?usp=sharing"
-        - label: 2026 OT tracks
+        - label: 2026 North OT Tracks
           href: "https://docs.google.com/spreadsheets/d/1RXjnDuJ_NSjG7FaGX5RXVfIMYWDwOx_QUSI_Gx3qBMs/edit?usp=sharing"
     - name: North West
       links:
-        - label: Bid schedule
+        - label: North West Bid Schedule
           href: "https://docs.google.com/spreadsheets/d/1dQjy0LgpmmQEO2_Uvt8DvwLUPMY9QFASFNN6OjIqZkA/edit?usp=sharing"
-        - label: 2026 leave calendar
+        - label: 2026 North West Leave Calendar
           href: "https://docs.google.com/spreadsheets/d/18wm14YgnEbstKz9zTzlp1-mbF_uHMPagI4TDhJeKUJs/edit?usp=sharing"
-        - label: 2026 OT tracks
+        - label: 2026 North West OT Tracks
           href: "https://docs.google.com/spreadsheets/d/1GDf-OpOy5AJ3SRRnMCe-rhQ8-z2p9gk-T8cJDmfac8w/edit?usp=sharing"
     - name: South East
       links:
-        - label: Bid schedule
+        - label: South East Bid Schedule
           href: "https://docs.google.com/spreadsheets/d/1G8Tk1ndBLZAgtgBJRe3_VyXf1mYgJkCohg6P546vrOk/edit?usp=sharing"
-        - label: 2026 leave calendar
+        - label: 2026 South East Leave Calendar
           href: "https://docs.google.com/spreadsheets/d/1ByDnaTdZGmqIJ4oibOvAOSlEEZM8INmWRUmQrF2p6qo/edit?usp=sharing"
-        - label: 2026 OT tracks
+        - label: 2026 South East OT Tracks
           href: "https://docs.google.com/spreadsheets/d/1sdmuoWBfvH_XKsam44yWFNxcrmcMJEbd5jH2p3YDo8I/edit?usp=sharing"
     - name: South West
       links:
-        - label: Bid schedule
+        - label: South West Bid Schedule
           href: "https://docs.google.com/spreadsheets/d/16vPUbcH8qcNLCqh8Nhob3-X7hheVobs7kjFnDmg5UoA/edit?usp=sharing"
-        - label: 2026 leave calendar
+        - label: 2026 South West Leave Calendar
           href: "https://docs.google.com/spreadsheets/d/1JP12nnqQLPZyysIm_5FkDMHllcXcg3KeWuOOzzYy5mM/edit?usp=sharing"
-        - label: 2026 OT tracks
+        - label: 2026 South West OT Tracks
           href: "https://docs.google.com/spreadsheets/d/1C4TgP1qV6csm4LmO6pXOmmADDL6h5ylDlgFsRfRgZBs/edit?usp=sharing"
     - name: TMU
       links:
-        - label: Bid schedule
+        - label: TMU Bid Schedule
           href: "https://docs.google.com/spreadsheets/d/1Zfj1B1aY5JaxUR3KRRnnnUa5KJC3wF_DK6eLs6HNtck/edit?usp=sharing"
-        - label: 2026 leave calendar
+        - label: 2026 TMU Leave Calendar
           href: "https://docs.google.com/spreadsheets/d/1DxdqT54qrqzseDsZ5tou1VRBFC-Ljr5WJeEUT4j1MVM/edit?usp=sharing"
-        - label: 2026 OT tracks
+        - label: 2026 TMU OT Tracks
           href: "https://docs.google.com/spreadsheets/d/1fYSCLQDl3Y2iTAn4P9wyacehcGCc1jbTPqI9SHF9gnQ/edit?usp=sharing"
 groups:
   - title: Bidding contact and useful links
