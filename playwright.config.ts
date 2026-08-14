@@ -28,14 +28,23 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 5"] } },
   ],
 
-  // The build and preview server are driven by these rather than by
-  // Playwright's `webServer` option, because Astro 7's preview server
-  // daemonises and `webServer` requires a process that stays in the
-  // foreground. The full explanation is in e2e/global-setup.ts.
-  //
-  // Tests therefore run against the real `dist/` output rather than the dev
-  // server, so assertions cover the artifact that actually ships — minified
-  // CSS, hashed asset URLs and directory-style routing included.
-  globalSetup: "./e2e/global-setup.ts",
-  globalTeardown: "./e2e/global-teardown.ts",
+  webServer: {
+    // A purpose-built foreground server rather than `astro preview`, which
+    // daemonises on a developer machine but not on a CI runner. That
+    // inconsistency produced a silent stale-build problem locally and a
+    // fourteen-minute hang on CI. See e2e/static-server.ts for the detail.
+    //
+    // Because it stays in the foreground, Playwright owns its lifecycle and
+    // tears it down when the run ends — nothing is left listening.
+    command: "npm run build && node e2e/static-server.ts",
+    url: BASE_URL,
+
+    // Never reuse. A server already on the port would mean the build above is
+    // skipped and the suite silently runs against stale output.
+    reuseExistingServer: false,
+
+    stdout: "ignore",
+    stderr: "pipe",
+    timeout: 180_000,
+  },
 });
