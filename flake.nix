@@ -34,6 +34,11 @@
 
           src = ./.;
 
+          # The site's pages link to each other with root-relative routes
+          # (e.g. /bidding -> src/content/pages/bidding.md), which lychee
+          # cannot resolve from the markdown sources.
+          enableLinkCheck = false;
+
           # Binary assets must never reach the whitespace-fixing hooks. The
           # shared base already excludes .png and .jpg, but not these.
           #
