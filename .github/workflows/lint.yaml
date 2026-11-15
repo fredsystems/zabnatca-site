@@ -35,4 +35,8 @@ jobs:
       # by nix, and .prettierrc declares no plugins, so node_modules is not
       # needed. Checks that do require node_modules run in the Test workflow.
       - name: Run pre-commit hooks
+        env:
+          # Lets the lychee link check use the GitHub API for github.com links
+          # instead of being rate limited.
+          GITHUB_TOKEN: ${{ github.token }}
         run: nix develop --command pre-commit run --all-files
