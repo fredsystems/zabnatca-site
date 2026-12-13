@@ -18,11 +18,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: cachix/install-nix-action@8aa03977d8d733052d78f4e008a241fd1dbf36b3 # v31
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
         with:
           nix_path: nixpkgs=channel:nixos-unstable
           # Tools pre-commit-checks builds itself, e.g. its patched hadolint.
@@ -43,4 +43,9 @@ jobs:
           # Lets the lychee link check use the GitHub API for github.com links
           # instead of being rate limited.
           GITHUB_TOKEN: ${{ github.token }}
+          # This job also runs on push to master, where the checkout IS the
+          # protected branch. no-commit-to-branch guards local commits, not
+          # code that has already merged, so it would fail every post-merge
+          # run (or any PR run, if the protected list ever includes master).
+          SKIP: no-commit-to-branch
         run: nix develop --command pre-commit run --all-files

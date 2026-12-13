@@ -8,7 +8,10 @@ export default defineConfig({
   // A committed `test.only` would silently reduce CI to a single test.
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  reporter: process.env.CI ? "github" : "html",
+  // CI keeps the html reporter alongside `github`: the workflow uploads
+  // `playwright-report/` as an artifact, and without it there is nothing to
+  // upload, including the traces captured on retry.
+  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "html",
 
   // Spread rather than `workers: isCI ? 1 : undefined`, because
   // `exactOptionalPropertyTypes` rejects an explicitly-passed `undefined`.

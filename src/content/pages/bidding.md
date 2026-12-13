@@ -1,11 +1,12 @@
 ---
 title: Annual Leave Bidding
 description: Current annual leave bidding information for Albuquerque Center — bid schedules, leave calendars, OT tracks and bidding line contacts for all six areas.
-heading: 2026 Annual Leave Bidding
+heading: 2027 Annual Leave Bidding
 lede: Pick your area for its bid schedule, leave calendar and OT tracks. Contact details and supporting documents are further down.
-navLabel: Bidding
+navLabel: Current (2027)
+navMenu: Bidding
 order: 2
-updated: 2026-08-13
+updated: 2026-12-13
 callouts:
   - tone: warning
     title: Dark mode can invert the calendar colors
@@ -20,85 +21,84 @@ areas:
     - name: East
       links:
         - label: East Bid Schedule
-          href: "https://docs.google.com/spreadsheets/d/1kAHQgnw2rbU_aExwskSRpbCxMfGnRrD-M9QtPfh5B7I/edit?usp=sharing"
-        - label: 2026 East Leave Calendar
-          href: "https://docs.google.com/spreadsheets/d/1X2oeeZz0Yxi6T4XvI_n31tQ9vuray2oKM6Xr026G09Y/edit?usp=sharing"
-        - label: 2026 East OT Tracks
-          href: "https://docs.google.com/spreadsheets/d/1tqwBQ_6cclY8FCsAcfw9WlY5Oq1Qxo1Z4XaDfEuYOqc/edit?usp=sharing"
+          href: "https://docs.google.com/spreadsheets/d/1gGQAT14fajGcK9NCptf2Ly4HAG4vHQSq5jIhnkh0sQA/edit?usp=sharing"
+        - label: 2027 East Leave Calendar
+          href: "https://docs.google.com/spreadsheets/d/1_yfQ7ntY2h_QSvLATUV7UNRzfw3qXCCobw6CZlEmRvw/edit?usp=sharing"
+        - label: 2027 East OT Tracks
+          href: "https://docs.google.com/spreadsheets/d/17wNNx8exPLLsUHCkH1mphzOT3nsCWX5ww-VSkwqQZMw/edit?usp=sharing"
     - name: North
       links:
         - label: North Bid Schedule
-          href: "https://docs.google.com/spreadsheets/d/1FmIRMxYY0GMNr461MLALbai_7dpp4bePwETVKorlZfs/edit?usp=sharing"
-        - label: 2026 North Leave Calendar
-          href: "https://docs.google.com/spreadsheets/d/1GYFvIrw8nhMo2U7aHRjAcbwep0dGz3povWX7Hy8Utrk/edit?usp=sharing"
-        - label: 2026 North OT Tracks
-          href: "https://docs.google.com/spreadsheets/d/1RXjnDuJ_NSjG7FaGX5RXVfIMYWDwOx_QUSI_Gx3qBMs/edit?usp=sharing"
+          href: "https://docs.google.com/spreadsheets/d/1Qlaygrh7GZ1H-OcOKxdhiBdYS9Ugr136PmBBvPozrbA/edit?usp=sharing"
+        - label: 2027 North Leave Calendar
+          href: "https://docs.google.com/spreadsheets/d/16t2lDQxEWMVPaFkAmNeHX0ZN-DTjGpxm6Lbg3DVlDII/edit?usp=sharing"
+        - label: 2027 North OT Tracks
+          href: "https://docs.google.com/spreadsheets/d/1KGQSSM7Y3HAZ-R1YHwknE3MJ0eAXwAoJ7C4ANfs75zA/edit?usp=sharing"
     - name: North West
       links:
         - label: North West Bid Schedule
-          href: "https://docs.google.com/spreadsheets/d/1dQjy0LgpmmQEO2_Uvt8DvwLUPMY9QFASFNN6OjIqZkA/edit?usp=sharing"
-        - label: 2026 North West Leave Calendar
-          href: "https://docs.google.com/spreadsheets/d/18wm14YgnEbstKz9zTzlp1-mbF_uHMPagI4TDhJeKUJs/edit?usp=sharing"
-        - label: 2026 North West OT Tracks
-          href: "https://docs.google.com/spreadsheets/d/1GDf-OpOy5AJ3SRRnMCe-rhQ8-z2p9gk-T8cJDmfac8w/edit?usp=sharing"
+          href: "https://docs.google.com/spreadsheets/d/1WIRUgwVIH3Ma5iae_10MVP-K-95107YNhZPP0mCkNhM/edit?usp=sharing"
+        - label: 2027 North West Leave Calendar
+          href: "https://docs.google.com/spreadsheets/d/1mHZBuljkIT7xFTrq1te2jcIXOAbSuRvX8-2Qqp65Wp4/edit?usp=sharing"
+        - label: 2027 North West OT Tracks
+          href: "https://docs.google.com/spreadsheets/d/1vFa-ytDX2pPLv6Hf-KmTjAuaSJEWf1pj8XY2shvgZlg/edit?usp=sharing"
     - name: South East
       links:
         - label: South East Bid Schedule
-          href: "https://docs.google.com/spreadsheets/d/1G8Tk1ndBLZAgtgBJRe3_VyXf1mYgJkCohg6P546vrOk/edit?usp=sharing"
-        - label: 2026 South East Leave Calendar
-          href: "https://docs.google.com/spreadsheets/d/1ByDnaTdZGmqIJ4oibOvAOSlEEZM8INmWRUmQrF2p6qo/edit?usp=sharing"
-        - label: 2026 South East OT Tracks
-          href: "https://docs.google.com/spreadsheets/d/1sdmuoWBfvH_XKsam44yWFNxcrmcMJEbd5jH2p3YDo8I/edit?usp=sharing"
+          href: "https://docs.google.com/spreadsheets/d/1R00vTcJeuy3nQNh8wZjHK-WwrPu4GU7Jls67WzenpSI/edit?usp=sharing"
+        - label: 2027 South East Leave Calendar
+          href: "https://docs.google.com/spreadsheets/d/1XBuMbi76hbK2Tm4Yq66o--B3VJ1FubNCfSQZmIqOwcE/edit?usp=sharing"
+        - label: 2027 South East OT Tracks
+          href: "https://docs.google.com/spreadsheets/d/1oohiXhezejTVbKz6YZXGGQ8wqWQakfs8nrnuaxQRv0c/edit?usp=sharing"
     - name: South West
       links:
         - label: South West Bid Schedule
-          href: "https://docs.google.com/spreadsheets/d/16vPUbcH8qcNLCqh8Nhob3-X7hheVobs7kjFnDmg5UoA/edit?usp=sharing"
-        - label: 2026 South West Leave Calendar
-          href: "https://docs.google.com/spreadsheets/d/1JP12nnqQLPZyysIm_5FkDMHllcXcg3KeWuOOzzYy5mM/edit?usp=sharing"
-        - label: 2026 South West OT Tracks
-          href: "https://docs.google.com/spreadsheets/d/1C4TgP1qV6csm4LmO6pXOmmADDL6h5ylDlgFsRfRgZBs/edit?usp=sharing"
+          href: "https://docs.google.com/spreadsheets/d/1NRxHWI7SfjfX-QxrXEbvY5oMO7ndY-xZNCIGrmj0FSg/edit?usp=sharing"
+        - label: 2027 South West Leave Calendar
+          href: "https://docs.google.com/spreadsheets/d/1gP9wgrYEND-sHJiXdjZ7taeHcH6gqbsF5jQ4EXSVP5M/edit?usp=sharing"
+        - label: 2027 South West OT Tracks
+          href: "https://docs.google.com/spreadsheets/d/1fsUanQzt8XZIMEaMYu6z1u5BgUovQxvXRSgpp3Lsg0g/edit?usp=sharing"
     - name: TMU
       links:
         - label: TMU Bid Schedule
-          href: "https://docs.google.com/spreadsheets/d/1Zfj1B1aY5JaxUR3KRRnnnUa5KJC3wF_DK6eLs6HNtck/edit?usp=sharing"
-        - label: 2026 TMU Leave Calendar
-          href: "https://docs.google.com/spreadsheets/d/1DxdqT54qrqzseDsZ5tou1VRBFC-Ljr5WJeEUT4j1MVM/edit?usp=sharing"
-        - label: 2026 TMU OT Tracks
-          href: "https://docs.google.com/spreadsheets/d/1fYSCLQDl3Y2iTAn4P9wyacehcGCc1jbTPqI9SHF9gnQ/edit?usp=sharing"
+          href: "https://docs.google.com/spreadsheets/d/1sGdLJ5VABqKC_c93KVKuMlL1z_n3He9IETfZFyqF9BA/edit?usp=sharing"
+        - label: 2027 TMU Leave Calendar
+          href: "https://docs.google.com/spreadsheets/d/1AtuOHCaHQgfNWGumA7pNOpTUQHMVAqT1qOC4G0eNKkQ/edit?usp=sharing"
+        - label: 2027 TMU OT Tracks
+          href: "https://docs.google.com/spreadsheets/d/1tU9TysCzkn-jKwwr7Xs0y7f7yTt-5NAslkdCDIfNCzw/edit?usp=sharing"
 groups:
   - title: Bidding contact and useful links
     layout: list
     links:
       - label: Bidding line (TEAM) — dial in
-        href: "tel:+13462350792,,357169702"
-        note: "Phone: +1 346-235-0792, conference ID 357169702"
+        href: "tel:+13462350792,,715924701"
+        note: "Phone: +1 346-235-0792, conference ID 715924701"
       - label: Bidding line (TEAM) — join in the app
-        href: "https://teams.microsoft.com/l/meetup-join/19%3ameeting_ODMxZmRkNzItYWQ2Ni00NGQ4LTliY2EtMDY3NDE0YjJhMzA5%40thread.v2/0?context=%7b%22Tid%22%3a%222b69d099-dc61-447b-84c8-001733d8be3a%22%2c%22Oid%22%3a%22e99fd336-63df-4fa2-96e0-2c12a0d9c6fe%22%7d"
+        href: "https://teams.microsoft.com/meet/245073111627331?p=ovCrXdfhnuma6YTFfY"
       - label: Facility phone
         href: "tel:5058564699"
         note: 505-856-4699
       - label: Proxy email
         href: "mailto:zabnatca@zabnatca.org"
         note: zabnatca@zabnatca.org
-      - label: 25-26 RRPS calendar
-        href: "https://drive.google.com/file/d/1gFQbWXKc_Bt7icW9_jHJZvoCdGNZ7qfE/view"
+      - label: 26-27 RRPS calendar
+        href: "https://drive.google.com/file/d/1GzrGXfbPnfYaW95GxVyTA1ou5cptWGII/view"
         note: Rio Rancho Public Schools
-      - label: 25-26 APS calendar
-        href: "https://www.aps.edu/schools/school-calendars-and-grading-periods/24_25-printable-calendar-english"
+      - label: 26-27 APS calendar
+        href: "https://www.aps.edu/schools/school-calendars-and-grading-periods/school-calendars-2026-2027-1/2026-2027-school-calendar-english"
         note: Albuquerque Public Schools
-      - label: 25-26 Hope calendar
-        href: "https://www.hopechristianschool.org/apps/pages/index.jsp?uREC_ID=2788437&type=d&pREC_ID=2330957&tota11y=true"
+      - label: 26-27 Hope calendar
+        href: "https://www.hopechristianschool.org/apps/events/"
         note: Hope Christian School
-      - label: 2025 leave calendars
-        href: /2025-leave
+      - label: Previous years
+        href: /bidding-archive
         note: Archive — not current bidding
   - title: Reference documents
     layout: list
     links:
       - label: Example tracks
-        href: "https://docs.google.com/spreadsheets/d/18DAHbhF4rb85OSeuXLSHKnkNTkiv5Fo3PGWg8ZgzIyY/edit?usp=sharing"
-        note: Also published as "OT Tracks" on the previous site — same document
+        href: "https://docs.google.com/spreadsheets/d/112tXYBDShfNWD-0Z5bxT-8mpGTNMO2WVSG7QIMYYhK4/edit?usp=drive_link"
       - label: BWS slide show
-        href: "https://docs.google.com/presentation/d/1chgYmLkkrSPlAf5_IxaGsWma_2jVD0DhgP4Xw7i55m8/edit?usp=sharing"
+        href: "https://docs.google.com/presentation/d/1VE9On9EcCkwvTGO8P7VebZ8EqJj-RqVENY66loE3Khg/edit?usp=sharing"
         note: BWS and leave information
 ---

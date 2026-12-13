@@ -72,12 +72,6 @@ const suffix = accessibleSuffix(href);
       color: var(--color-on-primary);
     }
 
-    // A filled button must not restyle itself once visited — it would read as
-    // a different control.
-    &:visited {
-      color: var(--color-on-primary);
-    }
-
     &:active {
       @media (prefers-reduced-motion: no-preference) {
         transform: translateY(1px);

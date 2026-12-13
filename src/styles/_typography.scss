@@ -97,12 +97,9 @@ a {
     text-decoration-thickness: 2px;
   }
 
-  // `:visited` genuinely matters on this site: the bidding page is a dense
-  // wall of near-identically-labelled spreadsheet links, and knowing which
-  // ones you have already opened is real information.
-  &:visited {
-    color: var(--color-visited);
-  }
+  // Deliberately no `:visited` colour. Because this rule sets `color` on `a`
+  // itself, it also overrides the browser's default purple for visited links,
+  // so every link keeps the same colour whether or not it has been opened.
 }
 
 // One focus treatment for the entire site. `:focus-visible` rather than

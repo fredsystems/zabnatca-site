@@ -1,6 +1,7 @@
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
+import { cspFromNginx } from "../src/utils/csp.ts";
 import { PORT } from "./server.ts";
 
 /**
@@ -34,6 +35,12 @@ import { PORT } from "./server.ts";
  */
 
 const ROOT = resolve(process.cwd(), "dist");
+
+// Production's policy, read from nginx.conf rather than copied, so the suite
+// runs under exactly what ships. In particular the theme script only executes
+// here if nginx.conf allows its hash; a stale hash fails the theme tests
+// instead of surfacing first in production.
+const CSP = cspFromNginx(readFileSync(resolve(process.cwd(), "nginx.conf"), "utf8"));
 
 const CONTENT_TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -96,7 +103,10 @@ const server = createServer((request, response) => {
     const notFound = join(ROOT, "404.html");
     // The 404 must carry a real 404 status, not 200 — one of the e2e tests
     // asserts exactly that.
-    response.writeHead(404, { "content-type": "text/html; charset=utf-8" });
+    response.writeHead(404, {
+      "content-type": "text/html; charset=utf-8",
+      "content-security-policy": CSP,
+    });
 
     if (isFile(notFound)) {
       createReadStream(notFound).pipe(response);
@@ -109,6 +119,7 @@ const server = createServer((request, response) => {
 
   response.writeHead(200, {
     "content-type": CONTENT_TYPES[extname(file)] ?? "application/octet-stream",
+    "content-security-policy": CSP,
   });
   createReadStream(file).pipe(response);
 });

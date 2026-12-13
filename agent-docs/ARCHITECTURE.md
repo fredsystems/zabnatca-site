@@ -10,21 +10,48 @@ This is a static site. `astro build` emits HTML into `dist/`, nginx serves
 those files, and content changes ship as a new container image. There is no
 database, no runtime rendering, no writable directory and no login.
 
-## Zero client-side JavaScript
+## Almost no client-side JavaScript
 
-The build ships no `.js` file at all. The whole site, including all four
-colour themes, is roughly 148 KB, of which about 12 KB is CSS.
+The build ships no `.js` file at all, and every page carries exactly one small
+inline script, the theme script. The whole site, including all four colour
+themes, is roughly 150 KB, of which about 12 KB is CSS.
 
-This is deliberate and enforced by a test:
+This is deliberate and enforced by tests:
 
 - The audience often reads this on a phone on facility wifi.
-- A page with no scripts cannot break because a script failed to load.
-- It permits an unusually strict Content Security Policy. `nginx.conf` sets
-  `script-src 'none'`, so an injected `<script>` cannot execute even if one
-  were somehow introduced into the HTML.
+- A page that does not depend on scripts cannot break because one failed to
+  load.
+- It permits an unusually strict Content Security Policy. `nginx.conf` allows
+  only the theme script, by its SHA-256 hash, so an injected `<script>` cannot
+  execute even if one were somehow introduced into the HTML.
 
 Astro supports interactive islands via `client:` directives. Using one would
 break all of the above. See `AGENTS.md`.
+
+### The theme script
+
+`src/scripts/theme.js` is the one exception, approved by the maintainer so
+readers can override the system light/dark setting. Its design keeps the
+exception as small as possible:
+
+- **Auto is CSS.** With no stored choice, a `prefers-color-scheme` media query
+  in `main.scss` picks `$light-flavor` or `$dark-flavor`. That works with
+  JavaScript blocked, so the script is an enhancement, never a requirement.
+- **The script only remembers an override.** It reads `localStorage` and sets
+  `data-theme="light|dark"` on `<html>`. It never names a flavour, so swapping
+  flavours needs no script change, and therefore no new hash.
+- **Inline, in `<head>`.** It runs before first paint, so a stored choice
+  never flashes the wrong theme. `BaseLayout.astro` inlines the file's raw
+  bytes with `?raw` and `is:inline`, which Astro emits unchanged; the hash
+  nginx allows is the hash of the source file.
+- **The toggle is hidden without it.** `ThemeToggle.astro` renders `hidden`,
+  and the script reveals it, so a reader with JavaScript blocked is not shown
+  buttons that do nothing.
+
+The CSP hash is kept honest twice: `src/utils/__tests__/csp.test.ts` hashes
+`theme.js` and fails with the new value if `nginx.conf` disagrees, and the e2e
+static server sends the policy read from `nginx.conf`, so the theme tests run
+under exactly what production enforces.
 
 ## Build pipeline
 
@@ -39,7 +66,7 @@ src/content/pages/*.md
         │                                            ├─ Callout / CallToAction
         │                                            └─ LinkGroup ─► LinkCard
         ▼
-     dist/  ── COPY ──►  nginx:alpine image
+     dist/  ── COPY ──►  nginx-unprivileged image
 ```
 
 `astro check` runs before `astro build`, so a type error or a content file
@@ -69,6 +96,20 @@ round trip. Resolving the index file directly serves the page immediately.
 The nav is generated from the content collection, not hand-maintained. Any
 page with a `navLabel` appears, sorted by `order`. This is why adding a page is
 genuinely a one-file operation.
+
+Pages sharing a `navMenu` collapse into a dropdown. The grouping, ordering and
+current-page rules are in `src/utils/nav.ts` and unit-tested; `Nav.astro` only
+renders the result. The dropdown is a native `<details>`/`<summary>`, which
+opens by tap and keyboard with no script. A scripted menu would break the
+zero-JavaScript rule, and the ARIA menu pattern describes application menus,
+not site navigation. The one cost is that an open menu does not close on an
+outside tap.
+
+The panel opens leftwards from its trigger's right edge, and the link list is
+pushed to the right even when it wraps onto its own row on a phone. Together
+those keep the panel on screen at 320px, which an e2e test checks by measuring
+its box: an absolutely positioned panel can hang off the left edge without
+causing any horizontal scroll.
 
 ## Area tabs without JavaScript
 
@@ -184,15 +225,31 @@ override in `package.json` forces one copy.
 ## Container
 
 Two stages. The first installs dependencies and builds; the second is
-`nginx:alpine` with only `dist/` and `nginx.conf` copied in. Node, npm,
-`node_modules` and the entire source tree stay in the build stage, so the
-shipped image contains no toolchain and no application source.
+`nginx/nginx-unprivileged:1-alpine` with only `dist/` and `nginx.conf` copied
+in. Node, npm, `node_modules` and the entire source tree stay in the build
+stage, so the shipped image contains no toolchain and no application source.
 
 Both base images are pinned by digest, not tag, because a tag is mutable.
 
-The image holds no state and is safe to run with a read-only root filesystem
-and all capabilities dropped except `NET_BIND_SERVICE`. `/healthz` is a plain
-text endpoint for container health checks.
+**Nothing in the container runs as root.** The stock `nginx` image starts its
+master process as root and needs `CHOWN`, `SETUID` and `SETGID` to drop to its
+worker user, so it cannot run with capabilities dropped. The unprivileged
+variant runs every process as UID 101, so the image runs with:
+
+```bash
+docker run --read-only --tmpfs /tmp --cap-drop ALL \
+  --security-opt no-new-privileges -p 80:8080 <image>
+```
+
+It listens on **8080**, not 80; map whichever host port you need to it.
+`/tmp` is the one writable path nginx needs, for its pid file and temp files.
+The site files are root-owned and read-only to UID 101.
+
+Use `nginx/nginx-unprivileged`, not `nginxinc/nginx-unprivileged`, which many
+guides still name. The project moved, and the old name stopped receiving
+builds at nginx 1.31.7.
+
+`/healthz` is a plain text endpoint for container health checks.
 
 `nginx.conf` computes cache headers through a `map` rather than with
 `add_header` inside each location. This avoids an inheritance rule that is

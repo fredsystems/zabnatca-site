@@ -37,7 +37,7 @@ npm test
 npm run test:coverage
 ```
 
-Vitest covers `src/utils/`, currently 68 tests over four modules:
+Vitest covers `src/utils/`, currently 89 tests over six modules:
 
 - `links.ts` - classifying an address into internal, external, `tel:` or
   `mailto:`, and deriving the icon, `rel`, `target` and screen-reader text.
@@ -46,6 +46,12 @@ Vitest covers `src/utils/`, currently 68 tests over four modules:
 - `markdown.ts` - inline markdown rendering for frontmatter fields.
 - `slug.ts` - deriving unique element ids from area names for the tab
   controls.
+- `nav.ts` - grouping `navMenu` pages into dropdowns, ordering, and marking
+  the current page without matching on a path prefix.
+- `csp.ts` - reading the CSP out of `nginx.conf` and hashing inline scripts.
+  Its tests also check that `nginx.conf` allows the theme script's current
+  hash and no other script. If you edit `src/scripts/theme.js`, this is the
+  test that fails, and its message is the new value for `nginx.conf`.
 
 Coverage thresholds are 90% lines, functions and statements, 85% branches,
 measured over `src/utils/` only. `.astro` components are covered by Playwright
@@ -101,23 +107,36 @@ nix develop .#e2e --command npm run test:e2e
 The second dev shell is required because the Playwright browsers are a 2.1 GiB
 closure kept out of the default shell. See `ARCHITECTURE.md`.
 
-Tests run against the preview server, which serves the real `dist/` output,
-not the dev server. Assertions therefore cover the artifact that actually
-ships, including minified CSS, hashed asset URLs and directory-style routing.
+Tests run against the real `dist/` output, not the dev server. Assertions
+therefore cover the artifact that actually ships, including minified CSS,
+hashed asset URLs and directory-style routing.
 
 Two projects run: desktop, and a Pixel 5 mobile emulation. Mobile is a
 first-class target, not an afterthought.
 
-### Why there is no webServer block
+`@playwright/test` and the `playwright-core` override in `package.json` must
+match nixpkgs' `playwright-driver`, which supplies the browsers in the `e2e`
+shell. A mismatch fails every test with "Executable doesn't exist". Check
+the version the `e2e` shell actually uses before bumping either:
 
-Playwright's `webServer` option is not used. Astro 7's `astro preview`
-daemonises: it forks a detached server, prints its pid and returns after about
-two seconds. Playwright expects the process it spawns to stay in the
-foreground, so it aborts with "webServer exited early".
+```bash
+nix eval --raw --inputs-from . nixpkgs#playwright-driver.version
+```
 
-`e2e/global-setup.ts` drives the daemon instead - stop, build, start, wait for
-a response - and `e2e/global-teardown.ts` stops it again. Nothing is left
-listening after a run.
+`--inputs-from .` resolves `nixpkgs` to this flake's locked input. Without
+it, the command reads your registry's nixpkgs, which may be a different
+revision.
+
+### The test server
+
+Playwright's `webServer` builds the site and starts `e2e/static-server.ts`, a
+small foreground server that mirrors nginx's routing. `astro preview` is not
+used because it daemonises on a workstation but not on a CI runner; the file
+explains the bugs that caused.
+
+It listens on port 4329, not Astro's default 4321, so the suite runs while a
+dev server is up. `reuseExistingServer` is off, so a stale server on that port
+fails the run rather than being tested against.
 
 ### Accessibility auditing
 
@@ -134,21 +153,50 @@ including one structural bug where every card in the site sat on a surface
 Catppuccin does not guarantee contrast against. The ratios are recorded in
 `THEMING.md`.
 
+The test waits for running CSS transitions to finish after each swap. Without
+that, axe samples colours mid-fade: Latte's text is still part-way from
+Mocha's light text to its own dark, measures around 3.8:1, and fails. It
+passed or failed depending on runner speed, and a slower runner image turned
+it into a near-constant CI failure. A reader switching themes sees that
+state only as a brief fade.
+
 When writing a loop like that, note that an `expect` failure throws. An
 earlier version reported only Frappe's failures and never reached Latte, which
 was also failing. Prefer collecting results across the loop when you need to
 see everything at once.
 
+### Theme
+
+`e2e/theme.spec.ts` covers Auto following the system setting (including with
+JavaScript disabled), the Light and Dark overrides persisting across pages and
+reloads, returning to Auto, keyboard operation, a choice made in another tab,
+and the script not being refused by the Content Security Policy.
+
+These tests run under the production CSP, which `e2e/static-server.ts` reads
+from `nginx.conf`. Put a wrong hash there and the toggle tests fail, because
+the script is blocked exactly as it would be in production.
+
+The theme in effect is read from the computed `color-scheme` on `<html>`,
+which each flavour sets from its own palette, so the tests name no flavour.
+
 ### Behavioural coverage
 
 `e2e/site.spec.ts` asserts:
 
-- **No page ships a `<script>` element**, and the site works with JavaScript
-  disabled entirely. This is the constraint most easily lost by accident.
+- **Every page ships exactly one `<script>`**, the inline theme script, and
+  the site works with JavaScript disabled entirely. This is the constraint
+  most easily lost by accident.
+- No stylesheet contains a `:visited` rule. Links deliberately look the same
+  once opened, and browsers hide the visited state from `getComputedStyle`,
+  so the stylesheets are the only thing a test can check.
 - The home page leads with the bidding call to action. Leave bidding was the
   old front page, so losing that shortcut would make the site a regression for
   its main audience.
 - The nav is generated from content and marks the current page.
+- The Bidding dropdown opens by tap, by keyboard and with JavaScript disabled,
+  marks the page being viewed, keeps its panel on screen at 320px, and has
+  44px tap targets. The flavour audit runs with it open, so its panel's
+  contrast is checked in all four flavours.
 - The archive page's markdown link renders as a link. This is the regression
   test for a real bug: it once shipped as the literal text
   `[Annual Leave Bidding](/bidding)`.
@@ -166,28 +214,20 @@ see everything at once.
 A test that fails intermittently is a broken test. Do not retry it, skip it,
 or raise its timeout to make it pass. Find the cause.
 
-One trap has already been hit here twice, and it is worth recognising. Because
-the preview server is a detached daemon, one left over from an earlier run
-keeps listening on port 4321. Anything that treats "the port answers" as "the
-server is current" then runs the whole suite against stale HTML.
+Two causes have been hit here, and both are worth recognising:
 
-It produced two impossible-looking results during development: an
-accessibility audit reporting contrast failures that had already been fixed,
-and a tab suite failing on markup that was plainly present in the source.
+- **A stale server.** When the suite used a detached `astro preview`, one left
+  over from an earlier run kept answering on the port, and the suite tested
+  stale HTML: contrast failures that were already fixed, and tab failures on
+  markup plainly in the source. The foreground server above removed this. If
+  results look impossible, check what is listening with `ss -lntp | grep 4329`.
+- **Measuring a transition.** Anything that changes styles on a loaded page and
+  then asserts on colour or layout races the site's CSS transitions. Wait for
+  `document.getAnimations()` to finish instead of adding a timeout; see the
+  flavour audit.
 
-The global setup now stops any stale daemon before building, so this should
-not recur. If results still look impossible, check what is actually listening
-and what it is serving:
-
-```bash
-ss -lntp | grep 4321
-npx astro preview status
-npx astro preview stop
-```
-
-Note that `pkill -f "astro preview"` does not match it - the process command
-line is `astro.mjs preview`. Worse, that pattern matches the shell running the
-`pkill` itself, so the command appears to hang while killing its own session.
+When CI fails, download the `playwright-report` artifact from the run. It
+includes the traces captured on retry.
 
 ## Before opening a pull request
 

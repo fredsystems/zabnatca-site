@@ -37,12 +37,10 @@ const suffix = accessibleSuffix(href);
       {suffix && <span class="visually-hidden">({suffix})</span>}
     </span>
     {note && <span class="card__note">{note}</span>}
-    {
-      /* The destination host is shown only when it adds information the label
+    {/* The destination host is shown only when it adds information the label
          does not already carry — it tells a controller whether they are about
          to open a spreadsheet on cellular data. Suppressed when a hand-written
-         note is present, to avoid stacking three lines of secondary text. */
-    }
+         note is present, to avoid stacking three lines of secondary text. */}
     {!note && destination && <span class="card__destination">{destination}</span>}
   </span>
 </a>
@@ -83,16 +81,6 @@ const suffix = accessibleSuffix(href);
       border-color: var(--color-primary);
       box-shadow: 0 2px 8px var(--color-shadow);
       text-decoration: none;
-    }
-
-    // Cards are surfaces, not body copy, so they keep their text colour when
-    // visited. The visited state is carried by the icon instead — see below.
-    &:visited {
-      color: var(--color-text);
-    }
-
-    &:visited .card__icon {
-      color: var(--color-visited);
     }
   }
 

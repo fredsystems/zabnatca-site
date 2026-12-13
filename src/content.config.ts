@@ -21,7 +21,8 @@ import { z } from "astro/zod";
  *      and `description` are required; everything else is optional.
  *   3. Write normal markdown below the frontmatter for prose, and/or use the
  *      `groups:` field for lists of links.
- *   4. Add `navLabel: Something` to put it in the top navigation.
+ *   4. Add `navLabel: Something` to put it in the top navigation, and
+ *      `navMenu: Something` to put it inside a dropdown.
  *   5. Rebuild the container. Done.
  *
  * The schema below is enforced at build time. A missing `title`, a typo in a
@@ -137,81 +138,101 @@ const calloutSchema = z.object({
 const pages = defineCollection({
   loader: glob({ base: "./src/content/pages", pattern: "**/*.md" }),
 
-  schema: z.object({
-    /** Browser tab title and, by default, the page's visible heading. */
-    title: z.string().min(1),
+  schema: z
+    .object({
+      /** Browser tab title and, by default, the page's visible heading. */
+      title: z.string().min(1),
 
-    /**
-     * Meta description for search results and link previews.
-     *
-     * Capped at 200 characters because search engines truncate around 160 and
-     * an over-long description is silently cut mid-sentence. The limit is a
-     * build error rather than a lint warning so it cannot drift.
-     */
-    description: z.string().min(1).max(200),
+      /**
+       * Meta description for search results and link previews.
+       *
+       * Capped at 200 characters because search engines truncate around 160 and
+       * an over-long description is silently cut mid-sentence. The limit is a
+       * build error rather than a lint warning so it cannot drift.
+       */
+      description: z.string().min(1).max(200),
 
-    /** Visible `<h1>`, when it should differ from the tab title. */
-    heading: z.string().optional(),
+      /** Visible `<h1>`, when it should differ from the tab title. */
+      heading: z.string().optional(),
 
-    /** Short intro paragraph, rendered larger than body text. */
-    lede: z.string().optional(),
+      /** Short intro paragraph, rendered larger than body text. */
+      lede: z.string().optional(),
 
-    /**
-     * A single prominent call-to-action button, rendered directly beneath the
-     * lede and above the page body.
-     *
-     * This exists for one specific reason. On the old WordPress site, leave
-     * bidding *was* the front page, so everyone at the facility has
-     * `zabnatca.org` bookmarked expecting to land on the bid schedule. Now
-     * that the front page is an about page, the bidding link has to be the
-     * most obvious thing above the fold or the site is a regression for its
-     * primary audience.
-     */
-    cta: z
-      .object({
-        label: z.string().min(1),
-        href: z.string().min(1),
-        /** Optional supporting line rendered under the button. */
-        note: z.string().optional(),
-      })
-      .optional(),
+      /**
+       * A single prominent call-to-action button, rendered directly beneath the
+       * lede and above the page body.
+       *
+       * This exists for one specific reason. On the old WordPress site, leave
+       * bidding *was* the front page, so everyone at the facility has
+       * `zabnatca.org` bookmarked expecting to land on the bid schedule. Now
+       * that the front page is an about page, the bidding link has to be the
+       * most obvious thing above the fold or the site is a regression for its
+       * primary audience.
+       */
+      cta: z
+        .object({
+          label: z.string().min(1),
+          href: z.string().min(1),
+          /** Optional supporting line rendered under the button. */
+          note: z.string().optional(),
+        })
+        .optional(),
 
-    /**
-     * Nav link text. Omit entirely to keep the page out of the navigation
-     * while still publishing it — used for archive pages such as the 2025
-     * leave calendars, which must stay reachable at their original URL for
-     * anyone following an old link, without cluttering the nav.
-     */
-    navLabel: z.string().optional(),
+      /**
+       * Nav link text. Omit entirely to keep the page out of the navigation
+       * while still publishing it — used for archive pages such as the 2025
+       * leave calendars, which must stay reachable at their original URL for
+       * anyone following an old link, without cluttering the nav.
+       */
+      // `min(1)`: an empty label would render as an empty, focusable link.
+      // Omitting it is still how a page stays out of the nav.
+      navLabel: z.string().min(1).optional(),
 
-    /** Nav ordering, low to high. Pages without a `navLabel` ignore this. */
-    order: z.number().int().nonnegative().default(99),
+      /**
+       * Puts this page's nav link inside a dropdown with this label. Pages that
+       * share a `navMenu` share the dropdown, sorted by `order`, and the
+       * dropdown sits where its lowest-ordered page would. Requires `navLabel`,
+       * which becomes the link text inside the menu.
+       *
+       * The dropdown is a native `<details>` element, so it opens on tap with
+       * JavaScript disabled — see `Nav.astro`.
+       */
+      navMenu: z.string().min(1).optional(),
 
-    /** Hide from the production build while keeping it visible in `npm run dev`. */
-    draft: z.boolean().default(false),
+      /** Nav ordering, low to high. Pages without a `navLabel` ignore this. */
+      order: z.number().int().nonnegative().default(99),
 
-    /**
-     * When the content was last checked. Rendered as "Last updated ..." so a
-     * controller can tell at a glance whether they are looking at current
-     * bidding information — the single most important question on this site.
-     */
-    updated: z.coerce.date().optional(),
+      /** Hide from the production build while keeping it visible in `npm run dev`. */
+      draft: z.boolean().default(false),
 
-    /** Notices shown above the page body. */
-    callouts: z.array(calloutSchema).default([]),
+      /**
+       * When the content was last checked. Rendered as "Last updated ..." so a
+       * controller can tell at a glance whether they are looking at current
+       * bidding information — the single most important question on this site.
+       */
+      updated: z.coerce.date().optional(),
 
-    /**
-     * Per-area tabs, rendered directly below the body and above `groups`.
-     *
-     * This ordering is deliberate: on the bidding page the area documents are
-     * what almost every visitor came for, so they sit above the contact
-     * details and supporting material.
-     */
-    areas: areaGroupSchema.optional(),
+      /** Notices shown above the page body. */
+      callouts: z.array(calloutSchema).default([]),
 
-    /** Link clusters shown below the areas. */
-    groups: z.array(groupSchema).default([]),
-  }),
+      /**
+       * Per-area tabs, rendered directly below the body and above `groups`.
+       *
+       * This ordering is deliberate: on the bidding page the area documents are
+       * what almost every visitor came for, so they sit above the contact
+       * details and supporting material.
+       */
+      areas: areaGroupSchema.optional(),
+
+      /** Link clusters shown below the areas. */
+      groups: z.array(groupSchema).default([]),
+    })
+    // Without a `navLabel` the page has no link text, so it would silently
+    // drop out of the nav. Fail the build instead.
+    .refine((page) => page.navMenu === undefined || page.navLabel !== undefined, {
+      message: "`navMenu` needs a `navLabel` for the link text inside the menu",
+      path: ["navMenu"],
+    }),
 });
 
 export const collections = { pages };

@@ -78,7 +78,11 @@
           commonBuildInputs =
             enabledPackages
             ++ (with pkgs; [
-              nodejs
+              # Pinned to a major rather than the floating `nodejs`, which
+              # tracks whatever nixpkgs considers default and lagged the
+              # current LTS. Keep in step with the Dockerfile's `node:NN`
+              # image and `node-version` in .github/workflows/test.yaml.
+              nodejs_26
 
               # Logo pipeline. The only source asset for the ZAB NATCA mark
               # is a 420x420 PNG lifted from the old WordPress install, so

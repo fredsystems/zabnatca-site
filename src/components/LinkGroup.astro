@@ -22,22 +22,20 @@ const headingId = `group-${id}`;
 ---
 
 <section class="group" aria-labelledby={headingId}>
-  <h2 class="group__title" id={headingId}>{title}</h2>
+  <h2 class="group__title" id={headingId}>
+    {title}
+  </h2>
   {description && <p class="group__description">{description}</p>}
 
-  {
-    /* `role="list"` is required, not redundant: Safari strips list semantics
+  {/* `role="list"` is required, not redundant: Safari strips list semantics
        from a <ul> whose list-style is none, which is exactly what the reset
-       does. Without it these groups are announced as plain text. */
-  }
+       does. Without it these groups are announced as plain text. */}
   <ul class:list={["group__items", `group__items--${layout}`]} role="list">
-    {
-      links.map((link) => (
-        <li>
-          <LinkCard label={link.label} href={link.href} note={link.note} />
-        </li>
-      ))
-    }
+    {links.map((link) => (
+      <li>
+        <LinkCard label={link.label} href={link.href} note={link.note} />
+      </li>
+    ))}
   </ul>
 </section>
 

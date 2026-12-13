@@ -158,6 +158,27 @@ test.describe("bidding page ordering", () => {
     await page.goto("/bidding");
 
     await expect(page.locator('a[href^="tel:"]').first()).toBeVisible();
-    await expect(page.locator('a[href="/2025-leave"]')).toBeVisible();
+    await expect(page.locator('main a[href="/bidding-archive"]')).toBeVisible();
+  });
+
+  test("the 2026 archive keeps the area tabs, without bid schedules", async ({ page }) => {
+    await page.goto("/2026-annual-leave");
+
+    const panel = page.locator('.areas__panel[data-area="north-west"]');
+    await selectArea(page, "North West");
+
+    await expect(panel.getByRole("link", { name: /2026 North West Leave Calendar/ })).toBeVisible();
+    await expect(panel.getByRole("link", { name: /2026 North West OT Tracks/ })).toBeVisible();
+    // `includeHidden`: every panel but North West is now display: none, and
+    // role queries skip hidden elements by default, so without it a bid
+    // schedule in any other area would go unnoticed.
+    const allPanels = page.locator(".areas__panel");
+    await expect(
+      allPanels.getByRole("link", { name: /leave calendar/i, includeHidden: true }),
+      "the query must reach the hidden panels, or the next check is vacuous",
+    ).toHaveCount(6);
+    await expect(
+      allPanels.getByRole("link", { name: /bid schedule/i, includeHidden: true }),
+    ).toHaveCount(0);
   });
 });

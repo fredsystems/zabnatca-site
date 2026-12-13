@@ -31,72 +31,66 @@ const groupName = "zab-area";
 const slugs = uniqueSlugs(areas.map((area) => area.name));
 ---
 
-{
-  /*
-   * CSS-only tabs, built from hidden radio inputs.
-   *
-   * Why radios and not `role="tab"`: the ARIA tab pattern requires JavaScript
-   * to be correct. It expects roving tabindex, arrow-key navigation and
-   * managed `aria-selected`. Applying those roles to static markup would
-   * announce a widget that then does not behave like one — worse than no
-   * pattern at all. Radios are natively focusable, natively arrow-key
-   * navigable, and announce as "East, radio button, 1 of 6", which is an
-   * accurate description of what this is.
-   *
-   * Why not `:target`: it would put the area in the URL, which is appealing,
-   * but the browser scrolls to the targeted element on activation. On a phone
-   * that jump lands the reader somewhere they did not ask to be.
-   *
-   * The inputs are siblings of both the label row and the panel container so
-   * `:checked ~` can reach across to both. Do not nest them.
-   */
-}
+{/*
+ * CSS-only tabs, built from hidden radio inputs.
+ *
+ * Why radios and not `role="tab"`: the ARIA tab pattern requires JavaScript
+ * to be correct. It expects roving tabindex, arrow-key navigation and
+ * managed `aria-selected`. Applying those roles to static markup would
+ * announce a widget that then does not behave like one — worse than no
+ * pattern at all. Radios are natively focusable, natively arrow-key
+ * navigable, and announce as "East, radio button, 1 of 6", which is an
+ * accurate description of what this is.
+ *
+ * Why not `:target`: it would put the area in the URL, which is appealing,
+ * but the browser scrolls to the targeted element on activation. On a phone
+ * that jump lands the reader somewhere they did not ask to be.
+ *
+ * The inputs are siblings of both the label row and the panel container so
+ * `:checked ~` can reach across to both. Do not nest them.
+ */}
 <section class="areas" aria-labelledby={headingId}>
-  <h2 class="areas__title" id={headingId}>{title}</h2>
+  <h2 class="areas__title" id={headingId}>
+    {title}
+  </h2>
   {description && <p class="areas__description">{description}</p>}
 
   <div class="areas__tabs">
-    {
-      slugs.map((slug, index) => (
-        <input
-          class="areas__radio"
-          type="radio"
-          name={groupName}
-          id={`${groupName}-${slug}`}
-          checked={index === 0}
-        />
-      ))
-    }
+    {slugs.map((slug, index) => (
+      <input
+        class="areas__radio"
+        type="radio"
+        name={groupName}
+        id={`${groupName}-${slug}`}
+        checked={index === 0}
+      />
+    ))}
 
     <div class="areas__labels">
-      {
-        areas.map((area, index) => (
-          <label class="areas__label" for={`${groupName}-${slugs[index]}`}>
-            {area.name}
-          </label>
-        ))
-      }
+      {areas.map((area, index) => (
+        <label class="areas__label" for={`${groupName}-${slugs[index]}`}>
+          {area.name}
+        </label>
+      ))}
     </div>
 
     <div class="areas__panels">
-      {
-        areas.map((area, index) => (
-          <div class="areas__panel" data-area={slugs[index]}>
-            {/* The visible label is the tab itself, so the panel heading is
+      {areas.map((area, index) => (
+        <div class="areas__panel" data-area={slugs[index]}>
+          {/* The visible label is the tab itself, so the panel heading is
                 for assistive technology and document structure only. */}
-            <h3 class="visually-hidden">{area.name}</h3>
-            {area.note && <p class="areas__note">{area.note}</p>}
+          <h3 class="visually-hidden">{area.name}</h3>
+          {area.note && <p class="areas__note">{area.note}</p>}
 
-            <ul class="areas__links" role="list">
-              {area.links.map((link) => (
-                <li>
-                  <LinkCard label={link.label} href={link.href} note={link.note} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
+          <ul class="areas__links" role="list">
+            {area.links.map((link) => (
+              <li>
+                <LinkCard label={link.label} href={link.href} note={link.note} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   </div>
 </section>

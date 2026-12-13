@@ -8,11 +8,33 @@
 @use "reset";
 @use "typography";
 
-// The active flavour, chosen by `theme.$active-flavor` in `_theme.scss`, plus
-// the invariant brand tokens.
+// The dark flavour is the baseline, plus the invariant brand tokens. Dark is
+// the fallback because it is what the site has always looked like, and what a
+// browser that reports no preference has always received.
 :root {
-  @include theme.emit-flavor(theme.$active-flavor);
+  @include theme.emit-flavor(theme.$dark-flavor);
   @include theme.emit-brand;
+}
+
+// "Auto": follow the system setting. Pure CSS, so it works with JavaScript
+// blocked. Skipped when the reader has chosen a theme (`data-theme`, set by
+// src/scripts/theme.js) or a flavour is being demonstrated (`data-flavor`);
+// without the second exclusion this selector's higher specificity would beat
+// the demo blocks below on any light-mode machine.
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme], [data-flavor]) {
+    @include theme.emit-flavor(theme.$light-flavor);
+  }
+}
+
+// An explicit choice from the footer toggle. Emitted before the demo blocks
+// so that, at equal specificity, a demo `data-flavor` still wins.
+[data-theme="light"] {
+  @include theme.emit-flavor(theme.$light-flavor);
+}
+
+[data-theme="dark"] {
+  @include theme.emit-flavor(theme.$dark-flavor);
 }
 
 // Every flavour is additionally emitted as an attribute override. This is what
@@ -25,8 +47,9 @@
 // verbatim. It is emitted in production deliberately, so alternatives can be
 // demonstrated against the real deployed site rather than a local dev server.
 //
-// To make a flavour the permanent default, change `$active-flavor` and
-// rebuild; do not ship a hardcoded `data-flavor` attribute in the layout.
+// To change which flavours the site uses, change `$dark-flavor` or
+// `$light-flavor` and rebuild; do not ship a hardcoded `data-flavor`
+// attribute in the layout.
 @each $name in flavors.$flavor-names {
   [data-flavor="#{$name}"] {
     @include theme.emit-flavor($name);

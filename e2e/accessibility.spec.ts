@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 // This matters more than it would for a typical brochure site: the audience is
 // a whole facility of controllers, the content is safety- and pay-adjacent, and
 // there is no alternative channel for someone who cannot read the page.
-const ROUTES = ["/", "/bidding", "/2025-leave"] as const;
+const ROUTES = ["/", "/bidding", "/bidding-archive", "/2026-annual-leave", "/2025-leave"] as const;
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
@@ -36,7 +36,23 @@ test("colour contrast holds in every Catppuccin flavour", async ({ page }) => {
   // token mapped to the wrong ramp.
   for (const flavor of ["mocha", "macchiato", "frappe", "latte"]) {
     await page.goto("/bidding");
-    await page.evaluate((f) => document.documentElement.setAttribute("data-flavor", f), flavor);
+    // Swapping the flavour on a loaded page sets off every colour transition
+    // on the site at once. A reader switching themes sees that only as a brief
+    // fade, but axe can sample it mid-fade: Latte's text is still halfway
+    // between Mocha's light and its own dark, and fails contrast. That race
+    // failed CI intermittently. Wait for the transitions to finish so axe
+    // measures the colours a reader actually gets. `getAnimations()` flushes
+    // the pending style change first, so the transitions the swap starts are
+    // already in the list.
+    await page.evaluate(async (f) => {
+      document.documentElement.setAttribute("data-flavor", f);
+      // Opened so the dropdown panel's colours are audited too. Closed, its
+      // links are display: none and axe skips them.
+      for (const menu of document.querySelectorAll("nav details")) {
+        menu.setAttribute("open", "");
+      }
+      await Promise.all(document.getAnimations().map((animation) => animation.finished));
+    }, flavor);
 
     const results = await new AxeBuilder({ page }).withTags(["wcag2aa"]).analyze();
 
