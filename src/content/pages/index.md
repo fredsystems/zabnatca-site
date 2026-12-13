@@ -5,7 +5,7 @@ heading: NATCA at Albuquerque Center
 lede: We are the air traffic controllers of Albuquerque Center, and NATCA is our union.
 navLabel: About
 order: 1
-updated: 2026-08-13
+updated: 2026-12-13
 cta:
   label: Annual Leave Bidding
   href: /bidding
@@ -19,19 +19,6 @@ callouts:
       meeting times or membership figures. Replace it with the local's own
       words, then delete this notice by removing the `callouts:` block from
       `src/content/pages/index.md`.
-groups:
-  - title: Bidding and leave
-    layout: list
-    links:
-      - label: Annual Leave Bidding
-        href: /bidding
-        note: Current bid schedules, leave calendars, OT tracks and contacts
-  - title: NATCA nationally
-    layout: list
-    links:
-      - label: natca.org
-        href: https://www.natca.org
-        note: The national union's website
 ---
 
 ## What NATCA is
@@ -55,10 +42,6 @@ Your local is the part of NATCA that operates at this facility. Broadly, that
 means representation in disputes with management, a voice in how schedules and
 leave are administered, participation in safety and procedure workgroups, and
 running the annual leave bid.
-
-The most active service the local provides day to day is **annual leave
-bidding** — publishing the bid schedule, maintaining the area calendars, and
-staffing a bidding line while bids are being taken.
 
 ## Areas at Albuquerque Center
 
