@@ -37,7 +37,7 @@ npm test
 npm run test:coverage
 ```
 
-Vitest covers `src/utils/`, currently 68 tests over four modules:
+Vitest covers `src/utils/`, currently 81 tests over five modules:
 
 - `links.ts` - classifying an address into internal, external, `tel:` or
   `mailto:`, and deriving the icon, `rel`, `target` and screen-reader text.
@@ -46,6 +46,8 @@ Vitest covers `src/utils/`, currently 68 tests over four modules:
 - `markdown.ts` - inline markdown rendering for frontmatter fields.
 - `slug.ts` - deriving unique element ids from area names for the tab
   controls.
+- `nav.ts` - grouping `navMenu` pages into dropdowns, ordering, and marking
+  the current page without matching on a path prefix.
 
 Coverage thresholds are 90% lines, functions and statements, 85% branches,
 measured over `src/utils/` only. `.astro` components are covered by Playwright
@@ -162,6 +164,10 @@ see everything at once.
   old front page, so losing that shortcut would make the site a regression for
   its main audience.
 - The nav is generated from content and marks the current page.
+- The Bidding dropdown opens by tap, by keyboard and with JavaScript disabled,
+  marks the page being viewed, keeps its panel on screen at 320px, and has
+  44px tap targets. The flavour audit runs with it open, so its panel's
+  contrast is checked in all four flavours.
 - The archive page's markdown link renders as a link. This is the regression
   test for a real bug: it once shipped as the literal text
   `[Annual Leave Bidding](/bidding)`.

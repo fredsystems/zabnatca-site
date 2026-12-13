@@ -70,6 +70,20 @@ The nav is generated from the content collection, not hand-maintained. Any
 page with a `navLabel` appears, sorted by `order`. This is why adding a page is
 genuinely a one-file operation.
 
+Pages sharing a `navMenu` collapse into a dropdown. The grouping, ordering and
+current-page rules are in `src/utils/nav.ts` and unit-tested; `Nav.astro` only
+renders the result. The dropdown is a native `<details>`/`<summary>`, which
+opens by tap and keyboard with no script. A scripted menu would break the
+zero-JavaScript rule, and the ARIA menu pattern describes application menus,
+not site navigation. The one cost is that an open menu does not close on an
+outside tap.
+
+The panel opens leftwards from its trigger's right edge, and the link list is
+pushed to the right even when it wraps onto its own row on a phone. Together
+those keep the panel on screen at 320px, which an e2e test checks by measuring
+its box: an absolutely positioned panel can hang off the left edge without
+causing any horizontal scroll.
+
 ## Area tabs without JavaScript
 
 The bidding page groups documents by area behind a row of tabs. It contains no

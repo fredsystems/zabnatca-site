@@ -1,26 +1,24 @@
 ---
 import { getCollection } from "astro:content";
+import Icon from "./Icon.astro";
 import SiteLogo from "./SiteLogo.astro";
-import { pagePath } from "../utils/routes";
+import { buildNav } from "../utils/nav";
 
 // The navigation is generated from the content collection, not hand-written.
 // Adding `navLabel:` to a page's frontmatter is all it takes to appear here,
-// which keeps the "add a page" workflow to a single file.
+// and `navMenu:` groups it into a dropdown. Grouping, ordering and
+// current-page rules live in src/utils/nav.ts, where they are unit-tested.
 const pages = await getCollection("pages", ({ data }) => import.meta.env.DEV || !data.draft);
 
-// `flatMap` rather than `filter` + `map` so TypeScript narrows `navLabel` from
-// `string | undefined` to `string` without a non-null assertion.
-const navItems = pages
-  .flatMap((page) =>
-    page.data.navLabel === undefined
-      ? []
-      : [{ label: page.data.navLabel, href: pagePath(page.id), order: page.data.order }],
-  )
-  .sort((a, b) => a.order - b.order);
-
-// Trailing slashes are stripped so `/bidding` and `/bidding/` both mark the
-// same nav item as current.
-const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const navItems = buildNav(
+  pages.map((page) => ({
+    id: page.id,
+    navLabel: page.data.navLabel,
+    navMenu: page.data.navMenu,
+    order: page.data.order,
+  })),
+  Astro.url.pathname,
+);
 ---
 
 <header class="nav">
@@ -34,20 +32,52 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
     </a>
 
     <ul class="nav__links">
-      {navItems.map((item) => {
-        const isCurrent = currentPath === item.href;
-        return (
+      {navItems.map((item) =>
+        item.kind === "link" ? (
           <li>
             <a
               href={item.href}
-              class:list={["nav__link", { "nav__link--current": isCurrent }]}
-              aria-current={isCurrent ? "page" : undefined}
+              class:list={["nav__link", { "nav__link--current": item.isCurrent }]}
+              aria-current={item.isCurrent ? "page" : undefined}
             >
               {item.label}
             </a>
           </li>
-        );
-      })}
+        ) : (
+          <li class="nav__menu">
+            {/* A native disclosure rather than a scripted menu: it opens on
+                tap and by keyboard with JavaScript disabled, and announces
+                its expanded state without any ARIA. The trade-off is that it
+                does not close on an outside tap, which is acceptable for a
+                menu whose every item navigates away. */}
+            <details>
+              <summary
+                class:list={[
+                  "nav__link",
+                  "nav__summary",
+                  { "nav__link--current": item.containsCurrent },
+                ]}
+              >
+                {item.label}
+                <Icon name="chevron" size={16} class="nav__chevron" />
+              </summary>
+              <ul class="nav__submenu" role="list">
+                {item.items.map((link) => (
+                  <li>
+                    <a
+                      href={link.href}
+                      class:list={["nav__sublink", { "nav__sublink--current": link.isCurrent }]}
+                      aria-current={link.isCurrent ? "page" : undefined}
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        ),
+      )}
     </ul>
   </nav>
 </header>
@@ -131,13 +161,90 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
     display: flex;
     align-items: center;
     gap: $space-2xs;
-    margin: 0;
     padding: 0;
+    // Keeps the links right-aligned even when they wrap onto their own row on
+    // a phone. Dropdown panels open leftwards from their trigger's right
+    // edge, which only stays on screen if the trigger is at the right.
+    margin: 0 0 0 auto;
   }
 
-  // No hamburger menu. There are only a handful of pages, and a disclosure
-  // menu would mean shipping JavaScript to a site that otherwise ships none.
-  // The links simply wrap onto their own row on narrow screens.
+  .nav__menu {
+    position: relative;
+  }
+
+  .nav__summary {
+    gap: $space-2xs;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  // The chevron points down when closed and up when open. No transition:
+  // nothing here is worth animating.
+  .nav__summary :global(.nav__chevron) {
+    transform: rotate(90deg);
+  }
+
+  details[open] > .nav__summary :global(.nav__chevron) {
+    transform: rotate(-90deg);
+  }
+
+  .nav__submenu {
+    position: absolute;
+    inset-block-start: calc(100% + #{$space-2xs});
+    inset-inline-end: 0;
+    z-index: 10;
+
+    min-width: 12rem;
+    // Never wider than the viewport minus the nav's own padding, so an open
+    // menu cannot cause horizontal scrolling at 320px.
+    max-width: calc(100vw - #{2 * $space-md});
+    margin: 0;
+    padding: $space-2xs;
+
+    // `surface` rather than `band`: it is the surface every text token is
+    // guaranteed to clear AA against. See _theme.scss.
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-radius: $radius-md;
+    box-shadow: 0 4px 12px var(--color-shadow);
+  }
+
+  .nav__sublink {
+    display: flex;
+    align-items: center;
+    min-height: $touch-target;
+    padding-inline: $space-sm;
+
+    font-size: 0.9375rem;
+    font-weight: 550;
+    color: var(--color-text);
+    text-decoration: none;
+    border-radius: $radius-sm;
+
+    &:hover {
+      background-color: var(--color-surface-hover);
+      text-decoration: none;
+    }
+
+    &:visited {
+      color: var(--color-text);
+    }
+  }
+
+  .nav__sublink--current {
+    background-color: var(--color-surface-hover);
+    // A marker on the leading edge, matching the underline on top-level
+    // links, so the current page is not signalled by colour alone.
+    box-shadow: inset 2px 0 0 0 var(--color-accent-warm);
+  }
+
+  // No hamburger menu. There are only a handful of top-level items, so the
+  // links simply wrap onto their own row on narrow screens. Grouping is done
+  // with the native <details> dropdowns above, which need no JavaScript.
   .nav__link {
     display: inline-flex;
     align-items: center;

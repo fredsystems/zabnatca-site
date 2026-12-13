@@ -12,7 +12,8 @@ rebuild the container.
    `title` and `description` are required; everything else is optional.
 3. Write ordinary markdown below the frontmatter, and use `groups:` for lists
    of links.
-4. Add `navLabel:` to put it in the top navigation.
+4. Add `navLabel:` to put it in the top navigation, and `navMenu:` to put it
+   inside a dropdown.
 5. Rebuild.
 
 `index.md` is special: it is served at `/` rather than `/index`.
@@ -38,6 +39,7 @@ It cannot silently publish a broken page.
 | `heading`     | no       | Visible page heading, when it differs from `title` |
 | `lede`        | no       | Short intro paragraph, shown larger than body text |
 | `navLabel`    | no       | Text for the nav link. Omit to keep the page out of the nav |
+| `navMenu`     | no       | Puts the nav link in a dropdown with this label   |
 | `order`       | no       | Nav ordering, lowest first. Defaults to 99        |
 | `draft`       | no       | `true` hides it from the published site           |
 | `updated`     | no       | Date, shown as "Last updated"                     |
@@ -47,8 +49,30 @@ It cannot silently publish a broken page.
 | `groups`      | no       | Clusters of links below the areas                 |
 
 A page left out of the nav is still published and still reachable at its
-address. That is how `2025-leave.md` works: anyone following an old link finds
-it, but it does not clutter the navigation.
+address. That is how the yearly archives such as `2026-annual-leave.md` work:
+anyone following an old link finds them, but they do not clutter the
+navigation. They are listed on `bidding-archive.md` instead.
+
+## Dropdown menus
+
+Pages that share a `navMenu` are grouped into one dropdown in the nav. The
+`navLabel` is the link text inside it, and `order` sorts the links:
+
+```yaml
+# bidding.md
+navLabel: Current (2027)
+navMenu: Bidding
+order: 2
+
+# bidding-archive.md
+navLabel: Previous years
+navMenu: Bidding
+order: 3
+```
+
+The dropdown sits where its lowest-ordered page would. It needs no JavaScript:
+it opens on tap or with Enter, and closes the same way. A `navMenu` without a
+`navLabel` fails the build.
 
 ## Links
 
@@ -206,9 +230,10 @@ site, so most people arrive at the bare address expecting the bid schedule.
 ---
 title: Annual Leave Bidding
 description: Current bidding information for Albuquerque Center.
-heading: 2026 Annual Leave Bidding
+heading: 2027 Annual Leave Bidding
 lede: Bid schedules and leave calendars for all six areas.
-navLabel: Bidding
+navLabel: Current (2027)
+navMenu: Bidding
 order: 2
 updated: 2026-08-13
 callouts:
@@ -233,13 +258,17 @@ and links all work.
 
 When bidding moves to a new year:
 
-1. Move the previous calendars into a new archive page, following
-   `2025-leave.md`. Give it a `danger` callout saying it is not current, and
-   no `navLabel`.
-2. Update the three links under each area in `bidding.md`, plus the `heading`
-   and the year in each label.
-3. Update `updated:` on both.
-4. Point the archive link in `bidding.md` at the new archive page.
+1. Move the outgoing year's leave calendars and OT tracks into a new archive
+   page, following `2026-annual-leave.md`: area tabs with those two links per
+   area, no bid schedule, a `danger` callout saying it is not current, and no
+   `navLabel`. If the old WordPress site published that year at an address,
+   name the file to match it so old bookmarks still work.
+2. Add the new archive to the top of the list in `bidding-archive.md`.
+3. Update the three links under each area in `bidding.md`, the `heading`, the
+   year in each label, and the year in `navLabel`. Update the contact block
+   too: the conference ID, the Teams link and the school calendars change
+   each year.
+4. Update `updated:` on every page you touched.
 
 Keeping the old page at its original address matters. Controllers bookmark
 these, and a dead link during bidding is worse than an outdated calendar
