@@ -117,8 +117,15 @@ first-class target, not an afterthought.
 `@playwright/test` and the `playwright-core` override in `package.json` must
 match nixpkgs' `playwright-driver`, which supplies the browsers in the `e2e`
 shell. A mismatch fails every test with "Executable doesn't exist". Check
-with `nix eval --raw nixpkgs#playwright-driver.version` against the flake's
-nixpkgs before bumping either.
+the version the `e2e` shell actually uses before bumping either:
+
+```bash
+nix eval --raw --inputs-from . nixpkgs#playwright-driver.version
+```
+
+`--inputs-from .` resolves `nixpkgs` to this flake's locked input. Without
+it, the command reads your registry's nixpkgs, which may be a different
+revision.
 
 ### The test server
 
