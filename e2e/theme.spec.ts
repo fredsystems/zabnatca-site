@@ -124,6 +124,35 @@ test.describe("theme toggle", () => {
     expect(await scheme(page)).toBe("dark");
   });
 
+  test("keeps a choice through a back/forward restore when storage is blocked", async ({
+    page,
+  }) => {
+    // Some privacy modes make localStorage throw. The choice cannot be
+    // remembered across pages then, but a page restored from the
+    // back/forward cache is the same document and must keep it.
+    await page.addInitScript(() => {
+      Object.defineProperty(window, "localStorage", {
+        get() {
+          throw new DOMException("blocked", "SecurityError");
+        },
+      });
+    });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/");
+
+    await choose(page, "Light");
+    expect(await scheme(page)).toBe("light");
+
+    // The event a back/forward cache restore fires. Dispatched directly
+    // because whether headless Chromium uses the cache is not guaranteed.
+    await page.evaluate(() =>
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })),
+    );
+
+    expect(await scheme(page)).toBe("light");
+    await expect(page.getByRole("radio", { name: "Light" })).toBeChecked();
+  });
+
   test("a theme chosen in another tab reaches this one", async ({ page, context }) => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/");

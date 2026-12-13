@@ -14,14 +14,18 @@
   const KEY = "zab-theme";
   const root = document.documentElement;
 
-  // "light", "dark", or anything else for "auto". Storage throws in some
-  // privacy modes; the theme then simply is not remembered.
+  // The theme in effect on this page. Storage throws in some privacy modes;
+  // a choice then is not remembered across pages, but falling back to this
+  // keeps it when the same page is restored by the back button.
+  let current = "auto";
+
+  // "light", "dark", or anything else for "auto".
   const read = () => {
     try {
       const stored = localStorage.getItem(KEY);
       return stored === "light" || stored === "dark" ? stored : "auto";
     } catch {
-      return "auto";
+      return current;
     }
   };
 
@@ -38,6 +42,7 @@
   };
 
   const apply = (theme) => {
+    current = theme;
     if (theme === "auto") {
       root.removeAttribute("data-theme");
     } else {
