@@ -2,9 +2,9 @@
 # Stage 1 — build the static site
 # ─────────────────────────────────────────────────────────────────────────────
 # Base images are pinned by digest, not just by tag. A tag is mutable, so
-# "node:24-alpine" can silently become a different image between the build that
+# "node:26-alpine" can silently become a different image between the build that
 # was tested and the build that ships. Renovate keeps these digests current.
-FROM node:24-alpine@sha256:d32cdf619f63fe0471182d08996dd516c6275bb5fd31ae06e55a570bd9e1ad43 AS build
+FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS build
 
 WORKDIR /app
 
@@ -35,7 +35,7 @@ RUN npm run build
 # ─────────────────────────────────────────────────────────────────────────────
 # Stage 2 — serve
 # ─────────────────────────────────────────────────────────────────────────────
-FROM nginx:1-alpine@sha256:4a73073bd557c65b759505da037898b61f1be6cbcc3c2c3aeac22d2a470c1752 AS serve
+FROM nginx:1-alpine@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb AS serve
 
 # Only the built output crosses the stage boundary. Node, npm, node_modules and
 # the entire source tree stay behind in the build stage, so the shipped image

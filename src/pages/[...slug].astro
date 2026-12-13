@@ -57,69 +57,53 @@ const updatedLabel = data.updated?.toLocaleDateString("en-US", {
       <h1>{heading}</h1>
       {data.lede && <p class="page__lede">{data.lede}</p>}
 
-      {
-        data.cta && (
-          <CallToAction label={data.cta.label} href={data.cta.href} note={data.cta.note} />
-        )
-      }
+      {data.cta && (
+        <CallToAction label={data.cta.label} href={data.cta.href} note={data.cta.note} />
+      )}
 
-      {
-        updatedIso && (
-          <p class="page__updated">
-            <Icon name="calendar" size={15} class="page__updated-icon" />
-            Last updated <time datetime={updatedIso}>{updatedLabel}</time>
-          </p>
-        )
-      }
+      {updatedIso && (
+        <p class="page__updated">
+          <Icon name="calendar" size={15} class="page__updated-icon" />
+          Last updated <time datetime={updatedIso}>{updatedLabel}</time>
+        </p>
+      )}
     </header>
 
-    {
-      /* Callout text is rendered as inline markdown so authors can use links
+    {/* Callout text is rendered as inline markdown so authors can use links
          and emphasis in frontmatter, the same as they would in a page body.
-         See src/utils/markdown.ts for why this is safe to inject unescaped. */
-    }
-    {
-      data.callouts.map((callout) => (
-        <Callout tone={callout.tone} title={callout.title}>
-          <p set:html={renderInline(callout.text)} />
-        </Callout>
-      ))
-    }
+         See src/utils/markdown.ts for why this is safe to inject unescaped. */}
+    {data.callouts.map((callout) => (
+      <Callout tone={callout.tone} title={callout.title}>
+        <p set:html={renderInline(callout.text)} />
+      </Callout>
+    ))}
 
-    {
-      /* The markdown body. Empty on link-only pages such as the bidding page,
-         where all the content lives in `groups:`. */
-    }
+    {/* The markdown body. Empty on link-only pages such as the bidding page,
+         where all the content lives in `groups:`. */}
     <div class="page__body">
       <Content />
     </div>
 
-    {
-      /* Areas come before the generic groups: on the bidding page they are
+    {/* Areas come before the generic groups: on the bidding page they are
          what almost everyone arrived for, so the contact block and supporting
-         documents sit underneath them. */
-    }
-    {
-      data.areas && (
-        <AreaTabs
-          title={data.areas.title}
-          description={data.areas.description}
-          areas={data.areas.items}
-        />
-      )
-    }
+         documents sit underneath them. */}
+    {data.areas && (
+      <AreaTabs
+        title={data.areas.title}
+        description={data.areas.description}
+        areas={data.areas.items}
+      />
+    )}
 
-    {
-      data.groups.map((group, index) => (
-        <LinkGroup
-          id={String(index)}
-          title={group.title}
-          description={group.description}
-          layout={group.layout}
-          links={group.links}
-        />
-      ))
-    }
+    {data.groups.map((group, index) => (
+      <LinkGroup
+        id={String(index)}
+        title={group.title}
+        description={group.description}
+        layout={group.layout}
+        links={group.links}
+      />
+    ))}
   </article>
 </BaseLayout>
 

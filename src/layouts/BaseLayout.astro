@@ -26,7 +26,6 @@ const fullTitle = Astro.url.pathname === "/" ? title : `${title} — ZAB NATCA`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -43,21 +42,21 @@ const fullTitle = Astro.url.pathname === "/" ? title : `${title} — ZAB NATCA`;
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
 
-    {
-      /* There is deliberately no <meta name="theme-color">. Its value would
+    {/* There is deliberately no <meta name="theme-color">. Its value would
          have to be a hex literal duplicating whichever Catppuccin flavour is
          active, and nothing would catch the two drifting apart after a theme
          swap — leaving a Mocha-coloured browser bar above a Latte page. The
          `color-scheme` property emitted by _theme.scss already tells the
          browser how to tint its own chrome, and it is derived from the palette
-         itself, so it cannot go stale. */
-    }
+         itself, so it cannot go stale. */}
   </head>
 
   <body>
     <!-- Lets keyboard and screen-reader users jump past the navigation, which
          is otherwise repeated on every page. -->
-    <a class="skip-link" href="#main">Skip to main content</a>
+    <a class="skip-link" href="#main">
+      Skip to main content
+    </a>
 
     <Nav />
 

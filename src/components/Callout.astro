@@ -32,7 +32,9 @@ const meta = TONE_META[tone];
   <div class="callout__body">
     <span class="visually-hidden">{meta.announce}:</span>
     {title && <p class="callout__title">{title}</p>}
-    <div class="callout__text"><slot /></div>
+    <div class="callout__text">
+      <slot />
+    </div>
   </div>
 </aside>
 

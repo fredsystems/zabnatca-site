@@ -34,22 +34,20 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
     </a>
 
     <ul class="nav__links">
-      {
-        navItems.map((item) => {
-          const isCurrent = currentPath === item.href;
-          return (
-            <li>
-              <a
-                href={item.href}
-                class:list={["nav__link", { "nav__link--current": isCurrent }]}
-                aria-current={isCurrent ? "page" : undefined}
-              >
-                {item.label}
-              </a>
-            </li>
-          );
-        })
-      }
+      {navItems.map((item) => {
+        const isCurrent = currentPath === item.href;
+        return (
+          <li>
+            <a
+              href={item.href}
+              class:list={["nav__link", { "nav__link--current": isCurrent }]}
+              aria-current={isCurrent ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        );
+      })}
     </ul>
   </nav>
 </header>

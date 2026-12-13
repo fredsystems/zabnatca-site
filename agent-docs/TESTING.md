@@ -108,6 +108,12 @@ hashed asset URLs and directory-style routing.
 Two projects run: desktop, and a Pixel 5 mobile emulation. Mobile is a
 first-class target, not an afterthought.
 
+`@playwright/test` and the `playwright-core` override in `package.json` must
+match nixpkgs' `playwright-driver`, which supplies the browsers in the `e2e`
+shell. A mismatch fails every test with "Executable doesn't exist". Check
+with `nix eval --raw nixpkgs#playwright-driver.version` against the flake's
+nixpkgs before bumping either.
+
 ### The test server
 
 Playwright's `webServer` builds the site and starts `e2e/static-server.ts`, a
