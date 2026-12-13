@@ -101,23 +101,23 @@ nix develop .#e2e --command npm run test:e2e
 The second dev shell is required because the Playwright browsers are a 2.1 GiB
 closure kept out of the default shell. See `ARCHITECTURE.md`.
 
-Tests run against the preview server, which serves the real `dist/` output,
-not the dev server. Assertions therefore cover the artifact that actually
-ships, including minified CSS, hashed asset URLs and directory-style routing.
+Tests run against the real `dist/` output, not the dev server. Assertions
+therefore cover the artifact that actually ships, including minified CSS,
+hashed asset URLs and directory-style routing.
 
 Two projects run: desktop, and a Pixel 5 mobile emulation. Mobile is a
 first-class target, not an afterthought.
 
-### Why there is no webServer block
+### The test server
 
-Playwright's `webServer` option is not used. Astro 7's `astro preview`
-daemonises: it forks a detached server, prints its pid and returns after about
-two seconds. Playwright expects the process it spawns to stay in the
-foreground, so it aborts with "webServer exited early".
+Playwright's `webServer` builds the site and starts `e2e/static-server.ts`, a
+small foreground server that mirrors nginx's routing. `astro preview` is not
+used because it daemonises on a workstation but not on a CI runner; the file
+explains the bugs that caused.
 
-`e2e/global-setup.ts` drives the daemon instead - stop, build, start, wait for
-a response - and `e2e/global-teardown.ts` stops it again. Nothing is left
-listening after a run.
+It listens on port 4329, not Astro's default 4321, so the suite runs while a
+dev server is up. `reuseExistingServer` is off, so a stale server on that port
+fails the run rather than being tested against.
 
 ### Accessibility auditing
 
@@ -133,6 +133,13 @@ in Frappe and Latte that no amount of reading the CSS would have caught -
 including one structural bug where every card in the site sat on a surface
 Catppuccin does not guarantee contrast against. The ratios are recorded in
 `THEMING.md`.
+
+The test waits for running CSS transitions to finish after each swap. Without
+that, axe samples colours mid-fade: Latte's text is still part-way from
+Mocha's light text to its own dark, measures around 3.8:1, and fails. It
+passed or failed depending on runner speed, and a slower runner image turned
+it into a near-constant CI failure. No visitor sees that state, because the
+flavour is fixed at build time.
 
 When writing a loop like that, note that an `expect` failure throws. An
 earlier version reported only Frappe's failures and never reached Latte, which
@@ -166,28 +173,20 @@ see everything at once.
 A test that fails intermittently is a broken test. Do not retry it, skip it,
 or raise its timeout to make it pass. Find the cause.
 
-One trap has already been hit here twice, and it is worth recognising. Because
-the preview server is a detached daemon, one left over from an earlier run
-keeps listening on port 4321. Anything that treats "the port answers" as "the
-server is current" then runs the whole suite against stale HTML.
+Two causes have been hit here, and both are worth recognising:
 
-It produced two impossible-looking results during development: an
-accessibility audit reporting contrast failures that had already been fixed,
-and a tab suite failing on markup that was plainly present in the source.
+- **A stale server.** When the suite used a detached `astro preview`, one left
+  over from an earlier run kept answering on the port, and the suite tested
+  stale HTML: contrast failures that were already fixed, and tab failures on
+  markup plainly in the source. The foreground server above removed this. If
+  results look impossible, check what is listening with `ss -lntp | grep 4329`.
+- **Measuring a transition.** Anything that changes styles on a loaded page and
+  then asserts on colour or layout races the site's CSS transitions. Wait for
+  `document.getAnimations()` to finish instead of adding a timeout; see the
+  flavour audit.
 
-The global setup now stops any stale daemon before building, so this should
-not recur. If results still look impossible, check what is actually listening
-and what it is serving:
-
-```bash
-ss -lntp | grep 4321
-npx astro preview status
-npx astro preview stop
-```
-
-Note that `pkill -f "astro preview"` does not match it - the process command
-line is `astro.mjs preview`. Worse, that pattern matches the shell running the
-`pkill` itself, so the command appears to hang while killing its own session.
+When CI fails, download the `playwright-report` artifact from the run. It
+includes the traces captured on retry.
 
 ## Before opening a pull request
 

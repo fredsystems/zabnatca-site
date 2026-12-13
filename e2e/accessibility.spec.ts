@@ -36,7 +36,18 @@ test("colour contrast holds in every Catppuccin flavour", async ({ page }) => {
   // token mapped to the wrong ramp.
   for (const flavor of ["mocha", "macchiato", "frappe", "latte"]) {
     await page.goto("/bidding");
-    await page.evaluate((f) => document.documentElement.setAttribute("data-flavor", f), flavor);
+    // Swapping the flavour on a loaded page sets off every colour transition
+    // on the site at once. A real visitor never sees this, because the flavour
+    // is fixed at build time, but axe does: sampled mid-fade, Latte's text is
+    // still halfway between Mocha's light and its own dark, and fails
+    // contrast. That race failed CI intermittently. Wait for the transitions
+    // to finish so axe measures the colours a reader actually gets.
+    // `getAnimations()` flushes the pending style change first, so the
+    // transitions the swap starts are already in the list.
+    await page.evaluate(async (f) => {
+      document.documentElement.setAttribute("data-flavor", f);
+      await Promise.all(document.getAnimations().map((animation) => animation.finished));
+    }, flavor);
 
     const results = await new AxeBuilder({ page }).withTags(["wcag2aa"]).analyze();
 
