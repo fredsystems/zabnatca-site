@@ -191,11 +191,6 @@ $brand-red: #e4231a;
   --color-danger: #{map.get($f, "red")};
   --color-info: #{map.get($f, "sky")};
 
-  // Visited links. Distinguishable from `--color-primary` without leaving
-  // the palette — this page is mostly a wall of links, so "have I already
-  // opened that spreadsheet?" is real, load-bearing information.
-  --color-visited: #{map.get($f, "mauve")};
-
   // ── Accents ──────────────────────────────────────────────────────────────
   // `accent-warm` echoes the gold of the Zia mark and tracks the flavour.
   //

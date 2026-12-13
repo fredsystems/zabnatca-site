@@ -190,6 +190,33 @@ test.describe("link safety", () => {
     await expect(badge).toHaveAttribute("aria-hidden", "true");
   });
 
+  test("visited links are not restyled", async ({ page }) => {
+    // Links deliberately look the same once opened. Browsers hide the visited
+    // state from `getComputedStyle` for privacy, so comparing colours would
+    // pass no matter what. Check the stylesheets for a `:visited` rule instead.
+    await page.goto("/bidding");
+
+    const visitedRules = await page.evaluate(() => {
+      const found: string[] = [];
+      const walk = (rules: CSSRuleList): void => {
+        for (const rule of Array.from(rules)) {
+          if (rule instanceof CSSStyleRule && rule.selectorText.includes(":visited")) {
+            found.push(rule.selectorText);
+          }
+          if ("cssRules" in rule && rule.cssRules instanceof CSSRuleList) {
+            walk(rule.cssRules);
+          }
+        }
+      };
+      for (const sheet of Array.from(document.styleSheets)) {
+        walk(sheet.cssRules);
+      }
+      return found;
+    });
+
+    expect(visitedRules).toEqual([]);
+  });
+
   test("tel: and mailto: links stay in the current tab", async ({ page }) => {
     await page.goto("/bidding");
 

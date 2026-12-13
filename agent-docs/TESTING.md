@@ -179,6 +179,9 @@ which each flavour sets from its own palette, so the tests name no flavour.
 - **Every page ships exactly one `<script>`**, the inline theme script, and
   the site works with JavaScript disabled entirely. This is the constraint
   most easily lost by accident.
+- No stylesheet contains a `:visited` rule. Links deliberately look the same
+  once opened, and browsers hide the visited state from `getComputedStyle`,
+  so the stylesheets are the only thing a test can check.
 - The home page leads with the bidding call to action. Leave bidding was the
   old front page, so losing that shortcut would make the site a regression for
   its main audience.

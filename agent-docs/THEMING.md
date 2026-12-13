@@ -126,15 +126,15 @@ on Latte's nav band. Do not use `--color-subtext0` for body-sized text.
 | ---------------------- | ----------------------- |
 | `--color-primary`      | Links and primary actions |
 | `--color-primary-alt`  | Link hover              |
-| `--color-visited`      | Visited links           |
 | `--color-success`      | Confirmation            |
 | `--color-warning`      | Caution                 |
 | `--color-danger`       | Errors, stale content   |
 | `--color-info`         | Neutral notices         |
 
-`--color-visited` is not decoration. The bidding page is a wall of
-near-identically-labelled spreadsheet links, and knowing which have already
-been opened is real information.
+Visited links get no colour of their own, by choice: a link looks the same
+whether or not it has been opened. The global `a` rule sets `color`, which
+also overrides the browser's default purple. Do not add a `:visited` rule; an
+e2e test fails if any shipped stylesheet contains one.
 
 The link colours are darkened in light flavours only. Catppuccin Latte's blue
 reaches 4.29:1 against `base`, which fails AA for a site that is structurally a

@@ -122,12 +122,6 @@ const navItems = buildNav(
         color: var(--color-primary);
       }
     }
-
-    // The brand is a link, so it must never inherit the global :visited
-    // colour — a permanently purple logo would look broken.
-    &:visited {
-      color: var(--color-text);
-    }
   }
 
   .nav__wordmark {
@@ -229,10 +223,6 @@ const navItems = buildNav(
       background-color: var(--color-surface-hover);
       text-decoration: none;
     }
-
-    &:visited {
-      color: var(--color-text);
-    }
   }
 
   .nav__sublink--current {
@@ -268,10 +258,6 @@ const navItems = buildNav(
       background-color: var(--color-surface-hover);
       text-decoration: none;
     }
-
-    &:visited {
-      color: var(--color-subtext1);
-    }
   }
 
   .nav__link--current {
@@ -280,9 +266,5 @@ const navItems = buildNav(
     // A solid marker rather than colour alone, so the current page is
     // identifiable without relying on colour perception.
     box-shadow: inset 0 -2px 0 0 var(--color-accent-warm);
-
-    &:visited {
-      color: var(--color-text);
-    }
   }
 </style>

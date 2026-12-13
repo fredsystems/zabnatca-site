@@ -82,16 +82,6 @@ const suffix = accessibleSuffix(href);
       box-shadow: 0 2px 8px var(--color-shadow);
       text-decoration: none;
     }
-
-    // Cards are surfaces, not body copy, so they keep their text colour when
-    // visited. The visited state is carried by the icon instead — see below.
-    &:visited {
-      color: var(--color-text);
-    }
-
-    &:visited .card__icon {
-      color: var(--color-visited);
-    }
   }
 
   .card__icon {
