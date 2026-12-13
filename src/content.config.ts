@@ -184,7 +184,9 @@ const pages = defineCollection({
        * leave calendars, which must stay reachable at their original URL for
        * anyone following an old link, without cluttering the nav.
        */
-      navLabel: z.string().optional(),
+      // `min(1)`: an empty label would render as an empty, focusable link.
+      // Omitting it is still how a page stays out of the nav.
+      navLabel: z.string().min(1).optional(),
 
       /**
        * Puts this page's nav link inside a dropdown with this label. Pages that
