@@ -66,7 +66,7 @@ src/content/pages/*.md
         │                                            ├─ Callout / CallToAction
         │                                            └─ LinkGroup ─► LinkCard
         ▼
-     dist/  ── COPY ──►  nginx:alpine image
+     dist/  ── COPY ──►  nginx-unprivileged image
 ```
 
 `astro check` runs before `astro build`, so a type error or a content file
@@ -225,15 +225,31 @@ override in `package.json` forces one copy.
 ## Container
 
 Two stages. The first installs dependencies and builds; the second is
-`nginx:alpine` with only `dist/` and `nginx.conf` copied in. Node, npm,
-`node_modules` and the entire source tree stay in the build stage, so the
-shipped image contains no toolchain and no application source.
+`nginx/nginx-unprivileged:1-alpine` with only `dist/` and `nginx.conf` copied
+in. Node, npm, `node_modules` and the entire source tree stay in the build
+stage, so the shipped image contains no toolchain and no application source.
 
 Both base images are pinned by digest, not tag, because a tag is mutable.
 
-The image holds no state and is safe to run with a read-only root filesystem
-and all capabilities dropped except `NET_BIND_SERVICE`. `/healthz` is a plain
-text endpoint for container health checks.
+**Nothing in the container runs as root.** The stock `nginx` image starts its
+master process as root and needs `CHOWN`, `SETUID` and `SETGID` to drop to its
+worker user, so it cannot run with capabilities dropped. The unprivileged
+variant runs every process as UID 101, so the image runs with:
+
+```bash
+docker run --read-only --tmpfs /tmp --cap-drop ALL \
+  --security-opt no-new-privileges -p 80:8080 <image>
+```
+
+It listens on **8080**, not 80; map whichever host port you need to it.
+`/tmp` is the one writable path nginx needs, for its pid file and temp files.
+The site files are root-owned and read-only to UID 101.
+
+Use `nginx/nginx-unprivileged`, not `nginxinc/nginx-unprivileged`, which many
+guides still name. The project moved, and the old name stopped receiving
+builds at nginx 1.31.7.
+
+`/healthz` is a plain text endpoint for container health checks.
 
 `nginx.conf` computes cache headers through a `map` rather than with
 `add_header` inside each location. This avoids an inheritance rule that is
