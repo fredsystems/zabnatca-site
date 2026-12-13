@@ -169,8 +169,16 @@ test.describe("bidding page ordering", () => {
 
     await expect(panel.getByRole("link", { name: /2026 North West Leave Calendar/ })).toBeVisible();
     await expect(panel.getByRole("link", { name: /2026 North West OT Tracks/ })).toBeVisible();
+    // `includeHidden`: every panel but North West is now display: none, and
+    // role queries skip hidden elements by default, so without it a bid
+    // schedule in any other area would go unnoticed.
+    const allPanels = page.locator(".areas__panel");
     await expect(
-      page.locator(".areas__panel").getByRole("link", { name: /bid schedule/i }),
+      allPanels.getByRole("link", { name: /leave calendar/i, includeHidden: true }),
+      "the query must reach the hidden panels, or the next check is vacuous",
+    ).toHaveCount(6);
+    await expect(
+      allPanels.getByRole("link", { name: /bid schedule/i, includeHidden: true }),
     ).toHaveCount(0);
   });
 });
