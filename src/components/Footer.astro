@@ -1,5 +1,6 @@
 ---
 import Icon from "./Icon.astro";
+import ThemeToggle from "./ThemeToggle.astro";
 
 const year = new Date().getFullYear();
 ---
@@ -27,6 +28,8 @@ const year = new Date().getFullYear();
         Instagram <span class="visually-hidden">(opens in a new tab)</span>
       </a>
     </nav>
+
+    <ThemeToggle />
   </div>
 
   <p class="footer__disclaimer">

@@ -1,6 +1,7 @@
 ---
 import Footer from "../components/Footer.astro";
 import Nav from "../components/Nav.astro";
+import themeScript from "../scripts/theme.js?raw";
 import "../styles/main.scss";
 
 interface Props {
@@ -26,6 +27,12 @@ const fullTitle = Astro.url.pathname === "/" ? title : `${title} — ZAB NATCA`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    {/* The site's only script. Inlined from the raw source, not bundled: it
+         must run before first paint so a stored theme never flashes, and
+         `is:inline` keeps its bytes exactly as written, which the hash in
+         nginx.conf's CSP depends on. See src/scripts/theme.js. */}
+    <script is:inline set:html={themeScript} />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

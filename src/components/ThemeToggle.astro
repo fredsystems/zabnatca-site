@@ -1,0 +1,110 @@
+---
+// Rendered `hidden`; src/scripts/theme.js reveals it and wires it up. With
+// JavaScript blocked it would be a control that does nothing, and the site
+// already follows the system setting without it.
+const OPTIONS = [
+  { value: "auto", label: "Auto" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+] as const;
+---
+
+<fieldset class="theme" id="theme-toggle" hidden>
+  <legend class="theme__legend">Theme</legend>
+  <div class="theme__options">
+    {OPTIONS.map((option) => (
+      <>
+        <input
+          class="theme__radio"
+          type="radio"
+          name="theme"
+          id={`theme-${option.value}`}
+          value={option.value}
+          checked={option.value === "auto"}
+        />
+        <label class="theme__label" for={`theme-${option.value}`}>
+          {option.label}
+        </label>
+      </>
+    ))}
+  </div>
+</fieldset>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .theme {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    // An author `display` would otherwise override the `hidden` attribute.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // A legend is laid out specially by browsers; floating it lets it sit
+  // inline beside the options instead of on the fieldset's border.
+  .theme__legend {
+    float: left;
+    padding: 0;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+  }
+
+  .theme__options {
+    display: flex;
+    border: 1px solid var(--color-overlay0);
+    border-radius: $radius-md;
+    overflow: hidden;
+  }
+
+  // Visually removed but still focusable and operable: the label is what
+  // gets tapped, and the radio keeps native arrow-key behaviour.
+  .theme__radio {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .theme__label {
+    display: inline-flex;
+    align-items: center;
+    min-height: $touch-target;
+    padding-inline: $space-sm;
+
+    font-size: 0.8125rem;
+    color: var(--color-subtext1);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-text);
+      background-color: var(--color-surface-hover);
+    }
+  }
+
+  // A divider between options: every label except the first.
+  .theme__label ~ .theme__label {
+    border-inline-start: 1px solid var(--color-overlay0);
+  }
+
+  .theme__radio:checked + .theme__label {
+    color: var(--color-text);
+    font-weight: 600;
+    background-color: var(--color-surface-hover);
+    // An underline as well as the fill, so the selection does not rely on
+    // colour alone. Matches the current-page marker in the nav.
+    box-shadow: inset 0 -2px 0 0 var(--color-accent-warm);
+  }
+
+  .theme__radio:focus-visible + .theme__label {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+</style>

@@ -1,26 +1,40 @@
 # Theming
 
 The site uses [Catppuccin](https://github.com/catppuccin/catppuccin). All four
-flavours are built; one is active.
+flavours are built; two are in use, one dark and one light.
 
 | Flavour     | Appearance                          | Notes                        |
 | ----------- | ----------------------------------- | ---------------------------- |
-| `mocha`     | Darkest                             | The current default          |
+| `mocha`     | Darkest                             | The dark theme               |
 | `macchiato` | Dark, slightly warmer and softer    |                              |
 | `frappe`    | Dark, lowest contrast               |                              |
-| `latte`     | Light                               | Use if the dark scheme is rejected |
+| `latte`     | Light                               | The light theme              |
 
-## Changing the flavour permanently
+## Which theme a reader sees
 
-Edit one line in `src/styles/_theme.scss`:
+| Toggle in the footer | Result                                           |
+| -------------------- | ------------------------------------------------ |
+| Auto (the default)   | Follows the device's light/dark setting          |
+| Light                | The light flavour, remembered on this device     |
+| Dark                 | The dark flavour, remembered on this device      |
+
+Auto is a `prefers-color-scheme` media query, so it works with JavaScript
+blocked. A browser that reports no preference gets the dark flavour. The
+toggle needs the inline theme script and is hidden without it. See "The theme
+script" in `ARCHITECTURE.md` for how that script is kept to the minimum.
+
+## Changing the flavours permanently
+
+Edit two lines in `src/styles/_theme.scss`:
 
 ```scss
-$active-flavor: "mocha" !default;
+$dark-flavor: "mocha" !default;
+$light-flavor: "latte" !default;
 ```
 
 Rebuild. That is the entire change. No component references a flavour by name,
 because components style themselves with semantic tokens rather than palette
-colours.
+colours, and the theme script only ever says "light" or "dark".
 
 ## Demonstrating a flavour without rebuilding
 
@@ -36,8 +50,11 @@ This exists so alternatives can be shown against the real deployed site in
 seconds. The cost is about thirty custom-property declarations per flavour,
 which compress well because the property names repeat.
 
+A `data-flavor` attribute wins over both Auto and the toggle, so a demo shows
+the flavour asked for whatever the machine's setting.
+
 Do not ship a hardcoded `data-flavor` attribute in the layout to change the
-default. Change `$active-flavor` instead.
+site's look. Change `$dark-flavor` or `$light-flavor` instead.
 
 ## File layout
 

@@ -24,13 +24,24 @@ Start here, then read the specialised documents as needed.
 
 ## Non-negotiable constraints
 
-### The site ships zero JavaScript
+### The site ships no JavaScript, with one exception
 
-`find dist -name '*.js'` must return nothing. This is asserted by an
-end-to-end test, not just by convention.
+The only script is the inline theme script, `src/scripts/theme.js`, which
+remembers the reader's Light/Dark/Auto choice. It was a deliberate decision by
+the maintainer; there is no second exception.
+
+- `find dist -name '*.js'` must return nothing. The theme script is inlined
+  into each page, not shipped as a file.
+- Every page must contain exactly that one inline `<script>`. An end-to-end
+  test asserts it.
+- nginx allows that script by its SHA-256 hash and refuses all others. If you
+  edit `theme.js`, `npm test` fails and prints the new hash to put in
+  `nginx.conf`.
+- The site must stay fully usable with JavaScript blocked. Following the
+  system theme is plain CSS; only remembering an override needs the script.
 
 Adding a UI framework, an Astro `client:` directive, or an analytics snippet
-breaks it. If something genuinely needs interactivity, raise it rather than
+breaks this. If something genuinely needs interactivity, raise it rather than
 quietly shipping a bundle. A static page that works on facility wifi with
 JavaScript blocked is worth more here than any interaction.
 
@@ -121,6 +132,7 @@ zabnatca-site/
 │   ├── content.config.ts  Frontmatter schema, enforced at build time
 │   ├── layouts/         BaseLayout, the html shell
 │   ├── pages/           Routing only: a catch-all and a 404
+│   ├── scripts/         theme.js, the site's only script (inlined)
 │   ├── styles/          Palette, tokens, reset, typography
 │   └── utils/           Pure, unit-tested logic
 ├── e2e/                 Playwright specs
@@ -154,7 +166,8 @@ Commits follow Conventional Commits. Never use `--no-verify`.
 4. `pre-commit run --all-files` exits 0.
 5. `nix develop .#e2e --command npm run test:e2e` passes, including the
    four-flavour contrast audit.
-6. No new `.js` file appears in `dist/`.
+6. No `.js` file appears in `dist/`, and no `<script>` besides the theme
+   script.
 7. No raw hex colour and no flavour name outside `src/styles/`.
 8. If you fixed a bug, a regression test exists that fails without the fix.
 9. `git --no-pager diff` reviewed.

@@ -2,15 +2,22 @@ import { expect, test } from "@playwright/test";
 
 const ROUTES = ["/", "/bidding", "/bidding-archive", "/2026-annual-leave", "/2025-leave"] as const;
 
-test.describe("zero JavaScript", () => {
-  test("no page ships a script element", async ({ page }) => {
-    // This is the site's defining performance constraint, and it is easy to
-    // lose by accident — adding a single framework component or a `client:`
-    // directive would silently start shipping a bundle. Asserting it here
-    // makes that regression fail loudly instead of quietly.
-    for (const route of ROUTES) {
+test.describe("minimal JavaScript", () => {
+  test("the theme script is the only script on any page", async ({ page }) => {
+    // Shipping no JavaScript is the site's defining performance constraint,
+    // with the inline theme script as its one exception. Adding a framework
+    // component or a `client:` directive would silently start shipping a
+    // bundle; asserting it here makes that regression fail loudly.
+    for (const route of [...ROUTES, "/this-route-does-not-exist"]) {
       await page.goto(route);
-      await expect(page.locator("script"), `${route} must ship no <script>`).toHaveCount(0);
+
+      const scripts = page.locator("script");
+      await expect(scripts, `${route} must ship exactly one <script>`).toHaveCount(1);
+      // Inline, so nothing is fetched and nothing else can be loaded.
+      await expect(scripts, `${route}'s script must be inline`).not.toHaveAttribute("src");
+      // `textContent`, not `toContainText`: a script renders no text, so the
+      // latter always sees an empty string.
+      expect(await scripts.textContent()).toContain("zab-theme");
     }
   });
 
@@ -31,6 +38,10 @@ test.describe("zero JavaScript", () => {
     await nav.locator("summary").click();
     await nav.getByRole("link", { name: "Previous years" }).click();
     await expect(page).toHaveURL("/bidding-archive");
+
+    // The theme toggle needs the script, so it stays hidden rather than
+    // offering buttons that do nothing.
+    await expect(page.locator("#theme-toggle")).toBeHidden();
 
     await context.close();
   });
@@ -233,6 +244,18 @@ test.describe("mobile layout", () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test("theme toggle tap targets meet the 44px minimum", async ({ page }) => {
+    await page.goto("/");
+
+    const labels = page.locator("#theme-toggle label");
+    await expect(labels).toHaveCount(3);
+
+    for (let i = 0; i < 3; i++) {
+      const box = await labels.nth(i).boundingBox();
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+    }
   });
 
   test("nav tap targets meet the 44px minimum", async ({ page }) => {

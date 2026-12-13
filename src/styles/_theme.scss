@@ -3,17 +3,21 @@
 @use "flavors";
 
 // ═══════════════════════════════════════════════════════════════════════════
-//  THEME SWAP — CHANGE THIS ONE LINE
+//  THEME SWAP — CHANGE THESE TWO LINES
 // ═══════════════════════════════════════════════════════════════════════════
 //
 // Valid values: "mocha", "macchiato", "frappe", "latte".
 //
-//   mocha      darkest  (current default)
+//   mocha      darkest  (current dark theme)
 //   macchiato  dark, warmer and softer than mocha
 //   frappe     dark, lowest contrast
-//   latte      light  — use this if the dark scheme is rejected
+//   latte      light    (current light theme; the only light flavour)
 //
-// Change it, rebuild the container, done. Nothing else in the codebase
+// The site follows the reader's system light/dark setting unless they pick
+// one with the footer toggle. `$dark-flavor` is also what a browser that
+// reports no preference gets.
+//
+// Change them, rebuild the container, done. Nothing else in the codebase
 // references a flavour by name, because every component styles itself with
 // the semantic `var(--color-*)` tokens emitted below rather than with raw
 // palette colours.
@@ -23,7 +27,8 @@
 // attribute on <html> in devtools re-themes the whole page live. See
 // `main.scss`.
 
-$active-flavor: "mocha" !default;
+$dark-flavor: "mocha" !default;
+$light-flavor: "latte" !default;
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  BRAND COLOURS — deliberately NOT part of the flavour system
@@ -50,8 +55,9 @@ $brand-red: #e4231a;
 //  Semantic token emission
 // ═══════════════════════════════════════════════════════════════════════════
 
-// Emits the full semantic token set for one flavour. Called once bare for the
-// active flavour and once per flavour inside a `[data-flavor]` selector.
+// Emits the full semantic token set for one flavour. Called by main.scss for
+// the dark and light themes, and once per flavour inside a `[data-flavor]`
+// selector.
 @mixin emit-flavor($name) {
   $f: map.get(flavors.$flavors, $name);
 

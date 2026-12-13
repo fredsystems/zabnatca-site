@@ -37,7 +37,7 @@ npm test
 npm run test:coverage
 ```
 
-Vitest covers `src/utils/`, currently 81 tests over five modules:
+Vitest covers `src/utils/`, currently 89 tests over six modules:
 
 - `links.ts` - classifying an address into internal, external, `tel:` or
   `mailto:`, and deriving the icon, `rel`, `target` and screen-reader text.
@@ -48,6 +48,10 @@ Vitest covers `src/utils/`, currently 81 tests over five modules:
   controls.
 - `nav.ts` - grouping `navMenu` pages into dropdowns, ordering, and marking
   the current page without matching on a path prefix.
+- `csp.ts` - reading the CSP out of `nginx.conf` and hashing inline scripts.
+  Its tests also check that `nginx.conf` allows the theme script's current
+  hash and no other script. If you edit `src/scripts/theme.js`, this is the
+  test that fails, and its message is the new value for `nginx.conf`.
 
 Coverage thresholds are 90% lines, functions and statements, 85% branches,
 measured over `src/utils/` only. `.astro` components are covered by Playwright
@@ -146,20 +150,35 @@ The test waits for running CSS transitions to finish after each swap. Without
 that, axe samples colours mid-fade: Latte's text is still part-way from
 Mocha's light text to its own dark, measures around 3.8:1, and fails. It
 passed or failed depending on runner speed, and a slower runner image turned
-it into a near-constant CI failure. No visitor sees that state, because the
-flavour is fixed at build time.
+it into a near-constant CI failure. A reader switching themes sees that
+state only as a brief fade.
 
 When writing a loop like that, note that an `expect` failure throws. An
 earlier version reported only Frappe's failures and never reached Latte, which
 was also failing. Prefer collecting results across the loop when you need to
 see everything at once.
 
+### Theme
+
+`e2e/theme.spec.ts` covers Auto following the system setting (including with
+JavaScript disabled), the Light and Dark overrides persisting across pages and
+reloads, returning to Auto, keyboard operation, a choice made in another tab,
+and the script not being refused by the Content Security Policy.
+
+These tests run under the production CSP, which `e2e/static-server.ts` reads
+from `nginx.conf`. Put a wrong hash there and the toggle tests fail, because
+the script is blocked exactly as it would be in production.
+
+The theme in effect is read from the computed `color-scheme` on `<html>`,
+which each flavour sets from its own palette, so the tests name no flavour.
+
 ### Behavioural coverage
 
 `e2e/site.spec.ts` asserts:
 
-- **No page ships a `<script>` element**, and the site works with JavaScript
-  disabled entirely. This is the constraint most easily lost by accident.
+- **Every page ships exactly one `<script>`**, the inline theme script, and
+  the site works with JavaScript disabled entirely. This is the constraint
+  most easily lost by accident.
 - The home page leads with the bidding call to action. Leave bidding was the
   old front page, so losing that shortcut would make the site a regression for
   its main audience.
