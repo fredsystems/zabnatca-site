@@ -76,6 +76,9 @@ const OPTIONS = [
   .theme__label {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    // Both dimensions: "Auto" in 13px text plus padding came out at 43px wide.
+    min-width: $touch-target;
     min-height: $touch-target;
     padding-inline: $space-sm;
 

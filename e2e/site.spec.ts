@@ -279,9 +279,12 @@ test.describe("mobile layout", () => {
     const labels = page.locator("#theme-toggle label");
     await expect(labels).toHaveCount(3);
 
+    // Width as well as height: the labels are short words in small text, so
+    // padding alone can leave one narrower than a fingertip.
     for (let i = 0; i < 3; i++) {
       const box = await labels.nth(i).boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+      expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
     }
   });
 
