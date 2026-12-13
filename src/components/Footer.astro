@@ -1,4 +1,6 @@
 ---
+import Icon from "./Icon.astro";
+
 const year = new Date().getFullYear();
 ---
 
@@ -13,7 +15,16 @@ const year = new Date().getFullYear();
         rel="noopener noreferrer"
         target="_blank"
       >
-        natca.org <span class="visually-hidden">(opens in a new tab)</span>
+        NATCA National <span class="visually-hidden">(opens in a new tab)</span>
+      </a>
+      <a
+        class="footer__link"
+        href="https://www.instagram.com/zabnatca/"
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        <Icon name="instagram" size={16} />
+        Instagram <span class="visually-hidden">(opens in a new tab)</span>
       </a>
     </nav>
   </div>
@@ -56,9 +67,16 @@ const year = new Date().getFullYear();
     max-width: none;
   }
 
+  .footer__nav {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: $space-md;
+  }
+
   .footer__link {
     display: inline-flex;
     align-items: center;
+    gap: $space-2xs;
     min-height: $touch-target;
     font-size: 0.8125rem;
     color: var(--color-subtext1);

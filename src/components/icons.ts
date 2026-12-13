@@ -1,8 +1,8 @@
 /**
  * Inline SVG icon definitions.
  *
- * Vendored rather than pulled from an icon package: this site needs eleven
- * icons, and an icon library would ship a runtime registry and hundreds of
+ * Vendored rather than pulled from an icon package: this site needs about a
+ * dozen icons, and an icon library would ship a runtime registry and hundreds of
  * unused glyphs to deliver them. Inlining also means icons are part of the
  * HTML, so they paint with the first render instead of causing a second
  * request or a flash of missing content on a slow facility connection.
@@ -21,6 +21,7 @@ export type IconName =
   | "file"
   | "chevron"
   | "calendar"
+  | "instagram"
   | "info"
   | "success"
   | "warning"
@@ -84,6 +85,14 @@ export const ICONS: Record<IconName, IconDefinition> = {
   calendar: {
     body: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     label: "Date",
+  },
+
+  /** Camera outline — the Instagram glyph, drawn in the same stroke style as
+   * the rest of the set rather than as the multicolour brand mark, which would
+   * need its own hex gradient and could not follow the active flavour. */
+  instagram: {
+    body: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.3 6.7h.01"/>',
+    label: "Instagram",
   },
 
   info: {

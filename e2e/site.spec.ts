@@ -159,6 +159,26 @@ test.describe("link safety", () => {
     }
   });
 
+  test("the footer links to NATCA National and Instagram safely", async ({ page }) => {
+    await page.goto("/");
+    const footer = page.getByRole("navigation", { name: "Footer" });
+
+    const natca = footer.getByRole("link", { name: /NATCA National/ });
+    await expect(natca).toHaveAttribute("href", "https://www.natca.org");
+
+    const instagram = footer.getByRole("link", { name: /Instagram/ });
+    await expect(instagram).toHaveAttribute("href", "https://www.instagram.com/zabnatca/");
+    await expect(instagram).toHaveAttribute("target", "_blank");
+    await expect(instagram).toHaveAttribute("rel", /noopener/);
+    await expect(instagram).toHaveAttribute("rel", /noreferrer/);
+
+    // The badge is decorative: it sits beside the word "Instagram", so it is
+    // hidden from screen readers rather than announced twice.
+    const badge = instagram.locator("svg");
+    await expect(badge).toBeVisible();
+    await expect(badge).toHaveAttribute("aria-hidden", "true");
+  });
+
   test("tel: and mailto: links stay in the current tab", async ({ page }) => {
     await page.goto("/bidding");
 
