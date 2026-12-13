@@ -43,4 +43,9 @@ jobs:
           # Lets the lychee link check use the GitHub API for github.com links
           # instead of being rate limited.
           GITHUB_TOKEN: ${{ github.token }}
+          # This job also runs on push to master, where the checkout IS the
+          # protected branch. no-commit-to-branch guards local commits, not
+          # code that has already merged, so it would fail every post-merge
+          # run (or any PR run, if the protected list ever includes master).
+          SKIP: no-commit-to-branch
         run: nix develop --command pre-commit run --all-files
